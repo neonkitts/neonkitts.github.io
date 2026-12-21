@@ -1,4 +1,6 @@
 <!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neonkitts · Zlatoslava Manko</title>
+<link rel="preload" as="image" href="screen.webp" fetchpriority="high">
+<link rel="preload" as="font" href="marckscript-MarckScript-Regular.ttf" type="font/ttf" crossorigin>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#160917;color:#fff3df;font:16px/1.55 "Segoe UI",sans-serif}button,a{cursor:pointer;font:inherit;color:inherit;background:none;border:none;padding:0;text-decoration:none;transition:.3s}button:hover,a:hover{color:#ffadcc;text-shadow:0 0 16px #ff5799}main{position:relative;isolation:isolate;overflow:hidden;min-height:max(660px,100svh);display:grid;align-items:center}
 #room,.shade,.mist,#air{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}#room{object-fit:cover;object-position:60% center;z-index:-5;transform:scale(1.03) translateX(var(--x,0px));transition:transform 1s}.shade{z-index:-4;background:linear-gradient(#100513ca,transparent 20%,transparent 75%,#100514cb),linear-gradient(90deg,#110512ba,#150514bf 31%,transparent 65%)}.mist{background:radial-gradient(ellipse 43% 10% at 62% 84%,#eba3dd50,transparent),radial-gradient(ellipse 37% 7% at 41% 71%,#f49ab63a,transparent);animation:float 11s ease-in-out infinite alternate;z-index:-1}@keyframes float{from{transform:translate(-13%,2%)}to{transform:translate(12%,-3%)}}
@@ -53,29 +55,170 @@ main:not(.panel) article{padding-bottom:8svh}
 #picture{background:#170616;border:1px solid #ffbaa8;border-radius:16px;padding:10px;color:white;text-align:center}#picture img{display:block;max-height:75svh;max-width:86vw}#picture::backdrop{background:#110412cf}#picture button{padding:8px 20px}
 @media(max-width:760px){article h1,.panel article h1{font-size:clamp(20px,3.1svh,29px)}article .row,.panel article .row,.choices,main:not(.panel) .row{display:flex;gap:6px}article .row a,article .row button,article .choices a,main:not(.panel) .row .primary{padding:8px 13px;font-size:14px}article,.panel article{padding-bottom:6px;gap:6px}.panel footer{padding:5px 3% 10px;gap:2px 14px}#host,.panel #host{max-height:53svh;align-self:end}.doors:before,.doors:after{background-size:310% 100%}.doors:before{background-position:26.2% center}.doors:after{background-position:73.8% center}.speaker{font-size:16px}}
 @media(max-height:610px){main,main.panel{overflow:auto;grid-template-rows:auto minmax(190px,1fr) auto auto}article h1,.panel article h1{font-size:21px}article .row a,article .row button,article .choices a{padding:6px 12px;font-size:13px}.speaker{display:none}}
-.doors{height:100svh;width:100vw}.doors:before,.doors:after{content:"";display:block;height:100svh;background-image:var(--painting);background-repeat:no-repeat}main{grid-template-columns:minmax(0,1fr)}.doors:before,.doors:after{display:none!important}.doors i{width:50%;height:100%;overflow:hidden;transition:transform 1.4s cubic-bezier(.7,0,.22,1)}.doors img{width:200%;height:100%;display:block;object-fit:cover;object-position:50% center}.doors i:last-child img{transform:translateX(-50%)}.doors span{z-index:2}.doors.entered i:first-of-type{transform:translateX(-101%)}.doors.entered i:last-child{transform:translateX(101%)}@media(max-aspect-ratio:1/1){.doors img{object-fit:fill;width:310%;margin-left:-55%}.doors i:last-child img{margin-left:0;transform:translateX(-50%)}}</style>
-<main><img id="room" src="room.png" alt=""><div class="shade"></div><div id="host"></div><div class="mist"></div><canvas id="air"></canvas>
-<header><a class="logo" href="#start"><svg viewBox="-50 -50 100 100"><path id="flower" d="M0 -7 Q-30 -27 -6 -46 L0 -38 6 -46 Q30 -27 0 -7"/><use href="#flower" transform="rotate(72)"/><use href="#flower" transform="rotate(144)"/><use href="#flower" transform="rotate(216)"/><use href="#flower" transform="rotate(288)"/><circle r="5" fill="#ffcf94"/></svg>NEONKITTS</a><nav></nav><button id="lang"></button><button id="pause"></button></header><article></article><footer></footer></main><button class="doors"><span>Войти</span><i><img src="screen.png" alt=""></i><i></i></button><dialog id="picture"><img><br><button onclick="this.parentNode.close()"></button></dialog>
+.doors{height:100svh;width:100vw}.doors:before,.doors:after{content:"";display:block;height:100svh;background-image:var(--painting);background-repeat:no-repeat}main{grid-template-columns:minmax(0,1fr)}.doors:before,.doors:after{display:none!important}.doors i{width:50%;height:100%;overflow:hidden;transition:transform 1.4s cubic-bezier(.7,0,.22,1)}.doors img{width:200%;height:100%;display:block;object-fit:cover;object-position:50% center}.doors i:last-child img{transform:translateX(-50%)}.doors span{z-index:2}.doors.entered i:first-of-type{transform:translateX(-101%)}.doors.entered i:last-child{transform:translateX(101%)}@media(max-aspect-ratio:1/1){.doors img{object-fit:fill;width:310%;margin-left:-55%}.doors i:last-child img{margin-left:0;transform:translateX(-50%)}}#sound,#pause{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #ffd4bb80;background:#21091966;border-radius:50%}
+#sound svg{width:20px;height:20px}
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves{display:none}
+button,a,#host,h1{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#vapor{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+#air{pointer-events:none}
+#tea{filter:none}
+.doors{background:#250c1c;transition:background-color .3s}
+.doors.entered{background:transparent}
+.doors[hidden]{display:none}
+.doors i{will-change:transform}
+.doors span{white-space:nowrap}
+@media(max-width:850px),(hover:none) and (pointer:coarse){
+  main,main.panel{height:100vh;height:100svh;min-height:0;grid-template-rows:var(--bar) calc(var(--floor) - var(--bar)) minmax(0,1fr) auto;--bar:clamp(50px,7.5svh,68px);--floor:54svh;overflow:hidden}
+  header,.panel header{min-height:0;height:var(--bar);gap:10px;padding:0 4%}
+  .logo{font-size:14px;letter-spacing:2px;gap:6px}
+  #host,.panel #host{width:100%;height:100%;max-height:none;max-width:none;align-self:end;transition:none;contain:layout paint}
+  #room,.panel #room{height:100%;transform:none;object-position:center 50%;transition:none}
+  .shade,.panel .shade{background:linear-gradient(#1304138a,transparent 16%,transparent 43%,#19011773 55%,#100111bc 80%,#130110cc)}
+  .mist{animation:none;opacity:.25}
+  article,.panel article,main:not(.panel) article{display:block;min-height:0;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4% 10px;scrollbar-color:#bb7592 transparent}
+  .speaker{justify-content:center;margin:0 auto 4px;font-size:16px}
+  article h1,.panel article h1{font-size:clamp(20px,2.9svh,29px);line-height:1.13;margin:0 auto 10px;max-width:630px;text-wrap:pretty}
+  main:not(.panel) h1{font-size:clamp(25px,3.8svh,35px)}
+  article .row,.panel article .row,main:not(.panel) .row{margin:8px auto 0;gap:7px;max-width:620px}
+  article .row a,article .row button,main:not(.panel) .row a:last-child{padding:9px 13px;font-size:14px;min-height:39px;display:inline-flex;align-items:center;justify-content:center}
+  .panel footer{padding:4px 3% max(7px,env(safe-area-inset-bottom));gap:4px 15px}
+  .panel footer a{font-size:13px;line-height:1.25}
+  #picture{max-width:94vw}
+  #picture img{height:auto}
+  .doors{height:100%;width:100%;overflow:hidden}
+  .doors i{transition-duration:1s}
+  .doors img{width:200%;height:100%;object-fit:cover;margin:0}
+  .doors i:last-child img{transform:translateX(-50%);margin:0}
+}
+@media(max-width:850px) and (max-height:730px){
+  .speaker{display:none}
+  .panel footer{gap:3px 10px}
+  article .row a,article .row button{font-size:13px;min-height:35px;padding:7px 11px}
+}
+@media(max-width:359px){header,.panel header{gap:6px}.logo{letter-spacing:1px;font-size:12px}.logo svg{width:22px}}
+@media(max-height:520px) and (orientation:landscape){
+  main,main.panel{--bar:44px;--floor:55svh;grid-template-rows:var(--bar) calc(var(--floor) - var(--bar)) minmax(0,1fr) auto}
+  .panel footer{gap:8px;padding:0 2% 4px}
+  .panel footer a{font-size:12px;padding-block:4px}
+  .speaker{display:none}
+  article h1,.panel article h1,main:not(.panel) h1{font-size:20px}
+}
+
+@media(max-width:850px) and (orientation:portrait){
+ .doors img{width:324%;margin-left:-62%;object-fit:fill}
+ .doors i:last-child img{margin-left:0}
+ .panel article h1{font-size:clamp(19px,2.65svh,26px)}
+ .panel article .row button,.panel article .row a{font-size:14px;padding:7px 11px}
+ main:not(.panel) article{padding-top:2svh}
+}
+@media(max-width:360px) and (max-height:740px){
+ .panel article h1{font-size:18px}
+ .panel article .row button,.panel article .row a{font-size:13px;padding:6px 10px}
+ .speaker{display:none}
+}
+</style>
+<main><img id="room" src="room.webp" alt=""><div class="shade"></div><div id="host"></div><div class="mist"></div><canvas id="air"></canvas>
+<header><a class="logo" href="#start"><svg viewBox="-50 -50 100 100"><path id="flower" d="M0 -7 Q-30 -27 -6 -46 L0 -38 6 -46 Q30 -27 0 -7"/><use href="#flower" transform="rotate(72)"/><use href="#flower" transform="rotate(144)"/><use href="#flower" transform="rotate(216)"/><use href="#flower" transform="rotate(288)"/><circle r="5" fill="#ffcf94"/></svg>NEONKITTS</a><nav></nav><button id="lang"></button><button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M15 9Q18 12 15 15M18 5Q25 12 18 19"/><path class="muted" d="M16 10L21 15M21 10L16 15"/></svg></button><button id="pause"></button></header><article></article><footer></footer></main><button class="doors"><span>Войти</span><i><img src="screen.webp" fetchpriority="high" alt=""></i><i></i></button><dialog id="picture"><img><br><button onclick="this.parentNode.close()"></button></dialog>
 <script>
 const $=s=>document.querySelector(s), main=$('main'),article=$('article'),host=$('#host'),air=$('#air'),ctx=air.getContext('2d'),gh='https://github.com/neonkitts/'
 let en=new URLSearchParams(location.search).get('lang')==='en',off=matchMedia('(prefers-reduced-motion: reduce)').matches
 const t=(r,e)=>en?e:r,link=(href,label,c='link')=>'<a class="'+c+'" href="'+href+'" '+(href.startsWith('https')?'target="_blank" rel="noopener"':'')+'>'+label+'</a>'
-host.innerHTML='<canvas id=tea width=2050 height=1550></canvas>'
-const g=$('#tea').getContext('2d'),images=['action.png','hold.png','table.png','tea.png'].map(src=>{const img=new Image();img.onload=()=>draw(0);img.src=src;return img})
+/* Quiet forest ambience. Audio starts only from an explicit interaction. */
+const soundButton=$('#sound')
+let audio,master,enabled=true
+try{enabled=localStorage.getItem('neonkitts.audio')!=='off'}catch{}
+function soundLabel(){
+  soundButton.setAttribute('aria-pressed',String(enabled))
+  soundButton.title=enabled?t('Выключить звук','Mute sound'):t('Включить звук','Enable sound')
+  soundButton.setAttribute('aria-label',soundButton.title)
+}
+function startAudio(){
+  if(!enabled||document.hidden)return
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)()
+      master=audio.createGain()
+      master.gain.value=.74
+      master.connect(audio.destination)
+      const sr=audio.sampleRate
+      // Two independent loops: broad gusts and short fluttering leaves.
+      for(const high of [false,true]){
+        const length=high?13:17
+        const buffer=audio.createBuffer(1,sr*length,sr),data=buffer.getChannelData(0)
+        let level=0,target=0,low=0,slow=0
+        const step=Math.floor(sr*(high?.035:.26))
+        for(let j=0;j<data.length;j++){
+          if(j%step===0)target=Math.random()**(high?4:2)
+          level+=(target-level)*(high?.002:.0002)
+          const white=Math.random()*2-1
+          low+=.22*(white-low);slow+=.036*(white-slow)
+          const gust=.48+.32*Math.sin(4*Math.PI*j/data.length)+.18*Math.sin(6*Math.PI*j/data.length)
+          const edge=Math.min(1,j/(sr*.18),(data.length-j)/(sr*.18))
+          data[j]=edge*gust*(high?(white-low)*(.004+.048*level):(low-slow)*(.05+.16*level))
+        }
+        const source=audio.createBufferSource(),filter=audio.createBiquadFilter()
+        source.buffer=buffer;source.loop=true
+        filter.type='bandpass';filter.frequency.value=high?5200:1100;filter.Q.value=high?.68:.54
+        source.connect(filter);filter.connect(master);source.start()
+      }
+    }
+    if(audio.state!=='running')audio.resume().catch(()=>{})
+  }catch{enabled=false;soundLabel()}
+}
+function chime(){
+  startAudio()
+  if(!enabled||!master)return
+  const now=audio.currentTime
+  for(const [hz,volume,duration] of [[880,.085,.12],[1320,.031,.17],[2640,.013,.044]]){
+    const tone=audio.createOscillator(),env=audio.createGain()
+    tone.frequency.setValueAtTime(hz,now)
+    tone.frequency.exponentialRampToValueAtTime(hz*.97,now+.05)
+    env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(volume,now+.004)
+    env.gain.exponentialRampToValueAtTime(.00001,now+duration)
+    tone.connect(env);env.connect(master);tone.start(now);tone.stop(now+duration+.01)
+  }
+}
+soundButton.onclick=()=>{
+  enabled=!enabled
+  try{localStorage.setItem('neonkitts.audio',enabled?'on':'off')}catch{}
+  if(!enabled)audio?.suspend().catch(()=>{})
+  else chime()
+  soundLabel()
+}
+document.addEventListener('click',ev=>{
+  if(ev.target.closest('a,button,#host,h1')&&!soundButton.contains(ev.target))chime()
+},true)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)audio?.suspend().catch(()=>{})
+  else if(audio&&enabled)audio.resume().catch(()=>{})
+})
+soundLabel()
+
+const mobile=matchMedia('(max-width:850px),(hover:none) and (pointer:coarse)').matches
+host.innerHTML='<canvas id="tea"></canvas><canvas id="vapor" width="410" height="310"></canvas>'
+const still=$('#tea'),v=$('#vapor').getContext('2d')
+still.width=mobile?1025:2050
+still.height=mobile?775:1550
+let drawn=-1
+
+const g=$('#tea').getContext('2d'),images=['action.webp','hold.webp','table.webp','tea.webp'].map(src=>{const img=new Image();img.decoding='async';img.onload=()=>draw(0);img.src=src;return img})
 function draw(s){
 if(images.some(i=>!i.naturalWidth))return
 const t=s%16,n=t<5?0:t<8?1:t<8.65?2:t<11.7?3:t<12.35?2:1
+if(drawn!==n){
+drawn=n
+g.setTransform(still.width/2050,0,0,still.height/1550,0,0)
 g.clearRect(0,0,2050,1550)
 g.save();g.translate(525,16)
+for(const [x,y] of [[-420,1447],[1420,1447],[-283,1340],[1283,1340]]){
+ g.save();g.translate(x,y);g.scale(1,.17)
+ const shadow=g.createRadialGradient(0,0,0,0,0,110)
+ shadow.addColorStop(0,'#180310ef');shadow.addColorStop(1,'#18031000')
+ g.fillStyle=shadow;g.fillRect(-110,-110,220,220);g.restore()
+}
 g.fillStyle='#21061490';g.beginPath();g.ellipse(500,1390,925,110,0,0,7);g.fill()
 g.save();g.translate(500,1410);g.scale(1.416,1.416);g.translate(-384,-994)
 g.drawImage(images[n===0||n===3?0:1],n>=2?768:0,0,768,1024,0,0,768,1024)
-if(n===0){
-g.save();g.beginPath();g.moveTo(394,480);g.quadraticCurveTo(413,497,414,541);g.lineWidth=4;g.setLineDash([6,11]);g.lineDashOffset=-s*78;g.strokeStyle='#ffe19d';g.stroke();g.restore()
-}
-g.translate([418,417,391,388][n],[539,532,348,240][n])
-g.globalAlpha=n===3?.34:.78
-for(let i=0;i<4;i++){g.beginPath();for(let j=0;j<155;j++){let x=9*Math.sin(j*.057+s*2+i)+j*.16*Math.sin(s+i)+i*6-10;g.lineTo(x,-j)}let fog=g.createLinearGradient(0,0,0,-155);fog.addColorStop(0,'#fff4dda8');fog.addColorStop(1,'#ffeaff00');g.strokeStyle=fog;g.lineWidth=8+i;g.filter='blur(4px)';g.stroke()}
 g.restore()
 g.drawImage(images[2],-500,790,2000,667)
 if(n){
@@ -85,9 +228,33 @@ g.drawImage(images[3],1200,243,300,195,1200,243,300,195);g.restore()
 }
 g.restore()
 }
+// Keep full-resolution artwork static. Animate only the small vapor layer.
+v.clearRect(0,0,410,310)
+v.save()
+v.translate(205,285.2)
+v.scale(.2832,.2832)
+v.translate(-384,-994)
+if(!n){
+  v.beginPath();v.moveTo(394,480);v.quadraticCurveTo(413,497,414,541)
+  v.lineWidth=5;v.setLineDash([6,11]);v.lineDashOffset=-s*78;v.strokeStyle='#ffe19d';v.stroke()
+  v.setLineDash([])
+}
+v.translate([418,417,391,388][n],[539,532,348,240][n])
+const fog=v.createLinearGradient(0,0,0,-164)
+fog.addColorStop(0,'rgba(255,237,214,.54)');fog.addColorStop(1,'rgba(255,220,241,0)')
+v.strokeStyle=fog;v.lineCap='round'
+for(let i=0;i<3;i++){
+ const a=s*2+i*2,drift=Math.sin(a)*16
+ v.beginPath();v.moveTo(7*i-8,0)
+ v.bezierCurveTo(drift,-58,-2*drift,-79,26*Math.cos(a),-161)
+ v.lineWidth=21;v.globalAlpha=n===3?.09:.24;v.stroke()
+ v.lineWidth=8;v.globalAlpha=n===3?.18:.59;v.stroke()
+}
+v.restore()
+}
 
 function render(){
-document.documentElement.lang=en?'en':'ru'
+document.documentElement.lang=en?'en':'ru';soundLabel()
 const games=[
 ['MEDS','meds','MEDS',t('Психологический хоррор · UE5','Psychological horror · UE5'),t('Что остаётся от чувства безопасности, когда страшно даже дома? MEDS — психологический хоррор от первого лица. Вместе с Александром ты исследуешь квартиру его бабушки. Знакомые комнаты сменяются яркими видениями, и всё труднее понять, чему можно верить.','What happens when even home feels unsafe? MEDS is a first-person psychological horror game. As Alexander, you explore the flat you inherited from your grandmother. Familiar rooms give way to vivid visions, and it gets harder to tell what you can trust.')],
 [t('Алиса в Шизолесье','Alice in Schizoforest'),'alice','Alice-in-Schizoforest',t('Пиксельный платформер · Unity','Pixel platformer · Unity'),t('Поможешь Алисе проснуться? У каждого демона свой способ напасть. Тревожность появляется внезапно, а мысль о пропущенной тренировке гонится за тобой по лесу.','Can you wake Alice up? Each demon attacks differently. Anxiety strikes without warning, while the thought of a missed workout chases you through the forest.')],
@@ -102,20 +269,20 @@ $('footer').innerHTML=sections.map(([id,title])=>link('#'+id,(id==='start'?'← 
 for(const a of $('footer').children)if(a.hash==='#'+page)a.setAttribute('aria-current','page')
 let lines=[],answers='',picSrc='',picName=''
 const ask=(key,title)=>link('#'+key,title,'')
-const more=t('Расскажи дальше','Tell me more')
+const more=page==='circus'?t('Как это играется?','How do I balance?'):page==='meds'?t('А что в зеркале?','What’s in the mirror?'):t('Расскажи дальше','Tell me more')
 if(n>=0){
 let [name,pic,repo,genre,desc]=games[n],base=gh+repo
-picName=name;picSrc=pic+'.webp'
+picName=n===0?t('Александр у зеркала','Alexander at the mirror'):name;picSrc=n===0?'mirror.jpg':pic+'.webp'
 lines=[
-[t('Когда я придумывала MEDS, меня не отпускал один вопрос. Куда идти, если страшно даже у себя дома?','When I started MEDS, one question stayed with me. Where can you go if even home feels unsafe?'),t('Я поселила Александра в квартире его бабушки. Чем дольше ты здесь остаёшься, тем труднее отличить знакомую комнату от видения.','I placed Alexander in his grandmother’s flat. The longer you stay, the harder it gets to tell a familiar room from a vision.')],
+[t('В MEDS Александр почти год не выходит из дома после потери близкого человека. Я хотела передать его страх. Куда бежать, если страшно даже дома?','In MEDS, Alexander has barely left home for a year after losing someone close. I wanted you to feel how frightening it is to stay in the very flat he’s afraid to leave.'),t('В зеркале Александр видит своё лицо зачёркнутым. Дальше привычный мир начинает распадаться. В одном из видений герой стоит на канате над ареной цирка.','In the mirror, Alexander sees his face crossed out. His familiar world starts to unravel. In one vision he finds himself on a wire above a circus ring.')],
 [t('В «Алисе в Шизолесье» я превратила знакомые тревоги в демонов. Как думаешь, какой из них гонится за Алисой по лесу?','In Alice in Schizoforest I turned everyday worries into demons. Guess which one follows Alice through the woods?'),t('Демон качалки. Мне хотелось передать, как назойливо возвращается мысль о тренировке, которую ты снова отложил.','The gym demon. I wanted to capture the way a workout you keep putting off comes back to haunt you.')],
 [t('В «Кусочке Океана» Андрей просыпается на берегу и узнаёт, что стал душой океана. Чтобы выйти из сна, ему придётся сохранить свою любовь.','In A Piece of the Ocean, Andrey wakes up as the soul of the ocean. To escape his dream he has to hold on to his love.'),t('Я оставила одну концовку. Попробуй ответить иначе в диалоге и посмотри, как изменятся условия боя.','I kept one ending. Try a different reply and see how it changes a fight.')],
 [t('«Голубиные страсти» я сделала в подарок знакомой паре. Хочешь прогуляться по ночному фестивалю в Мексике?','I made Pigeon Passions for a couple I know. Want to explore a night festival in Mexico?'),t('Когда Жене предложат выпить, решай с умом. От ответа зависит финал. А если позовёшь друга, можно сыграть вдвоём на одном экране.','Think carefully when Zhenya is offered a drink. Your answer shapes the ending. A friend can join you on the same screen.')]][n]
 let action=[link('https://github.com/user-attachments/assets/122e041f-069b-48ac-8df4-da5c41d917df',t('Покажи видео','Watch demo')+' ↗'),link('https://alice-in-schizoforest.vercel.app/',t('Играть','Play')+' ↗'),link('https://kusochek-okeana-porog-sna-2.vercel.app/',t('Играть','Play')+' ↗'),link(base+'/releases/tag/v2026.10.19',t('Скачать','Download')+' ↗')][n]
-answers=action+link(base+['/blob/main/NARRATIVE_DESIGN_RU.md','/blob/main/docs/GAME_DESIGN_RU.md','/blob/main/BRANCHES.md',''][n],t('Почитать об игре','Design notes')+' ↗')+(n===0?ask('circus',t('Как ты это передала?','How did you convey it?')):ask(games[n+1]?.[1]||'games',n===3?projects:t('Следующая игра','Next game')))
+answers=action+link(base+['/blob/main/NARRATIVE_DESIGN_RU.md','/blob/main/docs/GAME_DESIGN_RU.md','/blob/main/BRANCHES.md',''][n],t('Об игре','Design notes')+' ↗')+(n===0?ask('circus',t('Зачем здесь цирк?','Why a circus?')):ask(games[n+1]?.[1]||'games',n===3?projects:t('Следующая игра','Next game')))
 }else if(page==='circus'){
 picSrc='circus.webp';picName='MEDS'
-lines=[t('В MEDS я чередую серую квартиру с красочными видениями. Мне хотелось, чтобы тебя тянуло туда, где Александру особенно опасно.','In MEDS I contrast the grey flat with vivid visions. I wanted to draw you towards the places that put Alexander most at risk.'),t('Цирк я сначала показала в кат-сцене. Потом отдала тебе управление. Теперь ты сам удерживаешь равновесие на канате.','The circus started as a cutscene. Then I handed you control. Now you have to keep your balance on the wire.')]
+lines=[t('В видении Александр идёт по канату к Эмилии. Для него она — надежда на будущее. Я хотела, чтобы ты почувствовал, как ему страшно сделать шаг к ней.','In one of Alexander’s visions a tightrope stretches across the ring to Emilia. She represents a possible future. But how can he reach her when any step could send him falling?'),t('Сначала ты просто смотрел, как Александр идёт по канату. Потом я дала тебе клавиши A и D. Теперь, когда его ведёт в сторону, ты сам ловишь равновесие и решаешься на следующий шаг.','At first you just watched Alexander walk the wire. Then I gave you the A and D keys. Now when he sways, you have to steady him before taking the next step.')]
 answers=link(gh+'MEDS/blob/main/GAMEPLAY_DESIGN_RU.md',t('Механики','Mechanics')+' ↗')+ask('alice',t('Расскажи про Алису','Tell me about Alice'))
 }else if(page==='games'){
 lines=[t('Я приготовила четыре истории. С какой начнём?','I have four stories for you. Which one shall we start with?')]
@@ -130,8 +297,8 @@ answers=ask('circus',t('Покажи на примере MEDS','Show me in MEDS'
 lines=[t('В Unity я пишу на C# логику движения и поведения противников. А для MEDS собираю сцены в Unreal Engine 5 с Blueprint и C++. В части технических задач мне помогает Codex.','In Unity I use C# for movement and enemy behaviour. I build MEDS in Unreal Engine 5 with Blueprint and C++. Codex helps me with some technical tasks.')]
 answers=ask('approach',t('А как ты работаешь над сценами?','How do you design scenes?'))+ask('games',t('Покажи свои игры','Show me your games'))
 }else if(page==='certificates'){
-lines=[t('Я изучала геймдизайн на курсе HP и подтвердила навыки C# в Microsoft. Какой сертификат открыть?','I studied game design with HP and earned a Microsoft C# credential. Which would you like to see?')]
-answers=link('https://courses.edx.org/certificates/e7e8b20cc9aa4e9c88127f734e076378','HP · Game Design ↗')+link('https://learn.microsoft.com/ru-ru/users/77033559/credentials/applied-skill/get-started-with-classes-properties-and-methods-in-c-sharp','Microsoft · C# ↗')
+lines=[t('Я изучала геймдизайн в HP, а в Microsoft Learn — C# и доступность игр. Что тебе показать?','I studied game design with HP, and C# and game accessibility with Microsoft Learn. Which would you like to see?')]
+answers=link('https://courses.edx.org/certificates/e7e8b20cc9aa4e9c88127f734e076378','HP · Game Design ↗')+link('https://learn.microsoft.com/api/credentials/share/ru-ru/77033559/DD8C393292ADA9DB?sharingId=BC98C3F47D6DEBC4','Microsoft · C# ↗')+'<a href="game-accessibility.pdf" target="_blank" rel="noopener">'+t('Microsoft Learn · Доступность игр (PDF)','Microsoft Learn · Game accessibility (PDF)')+'</a>'
 }else if(page==='contact'){
 lines=[t('Хочешь обсудить игру или предложить работу? Напиши мне в Telegram или на почту.','Want to discuss a game or offer me a role? Send me a message on Telegram or by email.')]
 answers=link('https://t.me/Zlatoslavamanika','Telegram · @Zlatoslavamanika ↗')+link('mailto:elrnchukzlata@gmail.com','elrnchukzlata@gmail.com')+link(gh,'GitHub · @neonkitts ↗')
@@ -143,6 +310,7 @@ answers=ask('games',t('Покажи игры','Show me your games'))+ask('meds',
 main.className=page==='start'?'':'panel'
 let i=0
 function say(){
+article.scrollTop=0
 clearInterval(typing)
 article.innerHTML='<div class="speaker">Zlatoslava</div><h1></h1>'+row((lines.length>1?'<button id="next">'+(i? t('Повтори','Repeat'):more)+' ›</button>':'')+(picSrc?'<button id="look">'+t('Покажи кадр','Show a still')+'</button>':'')+answers)
 const h=article.querySelector('h1'),line=lines[i]
@@ -150,8 +318,8 @@ h.textContent=line
 h.setAttribute('aria-label',line)
 if(!off&&door.classList.contains('entered')){
 let k=0;h.innerHTML='<span></span><span style="visibility:hidden"></span>'
-function tick(){k+=2;h.firstChild.textContent=line.slice(0,k);h.lastChild.textContent=line.slice(k);if(k>=line.length){clearInterval(typing);typing=null;h.textContent=line}}
-tick();typing=setInterval(tick,22)
+function tick(){k+=mobile?4:2;h.firstChild.textContent=line.slice(0,k);h.lastChild.textContent=line.slice(k);if(k>=line.length){clearInterval(typing);typing=null;h.textContent=line}}
+tick();typing=setInterval(tick,mobile?44:22)
 }else typing=null
 function advance(){if(typing){clearInterval(typing);typing=null;h.textContent=line;return}if(lines.length>1){i=(i+1)%lines.length;say()}else if(page==='start')location.hash='games';else location.hash='start'}
 host.onclick=h.onclick=advance
@@ -161,21 +329,41 @@ if(picSrc)$('#look').onclick=()=>{const d=$('#picture');d.querySelector('img').s
 }
 say();motion()
 }
-function motion(){document.body.classList.toggle('off',off);$('#pause').textContent=off?'▷':'Ⅱ';$('#pause').title=off?t('Включить анимацию','Enable motion'):t('Остановить анимацию','Pause motion');if(off)main.style.setProperty('--x','0px')}
-$('#pause').onclick=()=>{off=!off;motion()}
+function motion(){document.body.classList.toggle('off',off);$('#pause').setAttribute('aria-pressed',String(!off));$('#pause').textContent=off?'▷':'Ⅱ';$('#pause').title=off?t('Включить анимацию','Enable motion'):t('Остановить анимацию','Pause motion');$('#pause').setAttribute('aria-label',$('#pause').title);if(off)main.style.setProperty('--x','0px')}
+$('#pause').onclick=()=>{off=!off;motion();if(off){clearInterval(typing);typing=null;const h=article.querySelector('h1');h.textContent=h.getAttribute('aria-label')}else wake()}
 $('#lang').onclick=()=>{en=!en;history.replaceState(null,'','?lang='+(en?'en':'ru')+location.hash);render()}
 let typing=null
 const door=$('.doors')
 main.inert=true;door.lastChild.append(door.querySelector('img').cloneNode())
 door.firstChild.textContent=t('Войти','Enter')
-door.onclick=()=>{door.classList.add('entered');door.inert=true;main.inert=false;render()}
+door.onclick=async()=>{
+  if(door.inert)return
+  door.inert=true
+  const ready=[...images,$('#room')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())
+  const wait=setTimeout(()=>door.firstChild.textContent=t('Загрузка…','Loading…'),180)
+  await Promise.race([Promise.all(ready),new Promise(resolve=>setTimeout(resolve,3500))])
+  clearTimeout(wait)
+  door.classList.add('entered');main.inert=false
+  render();draw(0);wake()
+  setTimeout(()=>{door.hidden=true},off?0:1500)
+}
 onhashchange=()=>{if($('#picture').open)$('#picture').close();render()};render()
-onpointermove=e=>{if(!off)main.style.setProperty('--x',(e.clientX/innerWidth-.5)*18+'px')}
+onpointermove=e=>{if(!off&&!mobile)main.style.setProperty('--x',(e.clientX/innerWidth-.5)*18+'px')}
 new ResizeObserver(()=>{air.width=main.clientWidth;air.height=main.clientHeight}).observe(main)
-const petals=Array.from({length:48},()=>[Math.random(),Math.random(),Math.random()])
+const petals=Array.from({length:mobile?19:48},()=>[Math.random(),Math.random(),Math.random()])
 let time=0,last=0
-function frame(now){requestAnimationFrame(frame);if(off||main.inert)return;time+=Math.min(50,now-last)*.001;last=now;draw(time);ctx.clearRect(0,0,air.width,air.height)
+let raf=0
+function wake(){
+ if(!raf&&!off&&!main.inert&&!document.hidden)raf=requestAnimationFrame(frame)
+}
+document.addEventListener('visibilitychange',wake)
+function frame(now){
+ raf=0
+ if(off||main.inert||document.hidden)return
+ wake()
+ if(now-last<(mobile?32:16))return
+ time+=Math.min(120,now-last)*.001;last=now;draw(time);ctx.clearRect(0,0,air.width,air.height)
 for(let [x,y,k] of petals){let a=time*(.5+k)+x*50;ctx.save();ctx.translate(((x+time*.016)%1)*air.width+25*Math.sin(a),((y+time*(.02+k*.045))%1)*air.height);ctx.rotate(a);ctx.scale(k+.3,Math.cos(a)*.7);ctx.fillStyle='rgba(255,165,198,'+(.3+.5*k)+')';ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(0,-8,8,-1);ctx.quadraticCurveTo(3,6,-8,0);ctx.fill();ctx.restore()}}
-requestAnimationFrame(frame)
+wake()
 </script></html>
 

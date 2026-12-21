@@ -201,12 +201,41 @@ still.width=mobile?1025:2050
 still.height=mobile?775:1550
 let drawn=-1
 
-const g=$('#tea').getContext('2d'),images=['action.webp','hold.webp','table.webp','tea.webp'].map(src=>{const img=new Image();img.decoding='async';img.onload=()=>draw(0);img.src=src;return img})
+const g=$('#tea').getContext('2d')
+const images=['action.webp','hold.webp','table.webp','tea.webp'].map(src=>{
+  const img=new Image()
+  img.decoding='async'
+  img.src=src
+  return img
+})
+function loadImage(img){
+  return new Promise((resolve,reject)=>{
+    const loaded=async()=>{
+      if(!img.naturalWidth){reject(new Error('Missing scene image'));return}
+      if(img.decode)try{await img.decode()}catch{}
+      resolve()
+    }
+    if(img.complete){loaded();return}
+    img.onload=loaded
+    img.onerror=()=>reject(new Error('Unable to load scene image'))
+  })
+}
+let sceneReady=false
+async function prepareScene(){
+  const pictures=[...images,$('#room')]
+  try{
+    await Promise.all(pictures.map(loadImage))
+    sceneReady=true
+    drawn=-1
+    draw(0)
+    return true
+  }catch{return false}
+}
+let ready=prepareScene()
 function draw(s){
-if(images.some(i=>!i.naturalWidth))return
+if(!sceneReady)return
 const t=s%16,n=t<5?0:t<8?1:t<8.65?2:t<11.7?3:t<12.35?2:1
 if(drawn!==n){
-drawn=n
 g.setTransform(still.width/2050,0,0,still.height/1550,0,0)
 g.clearRect(0,0,2050,1550)
 g.save();g.translate(525,16)
@@ -227,6 +256,7 @@ g.beginPath();g.moveTo(1241,303);g.bezierCurveTo(1215,140,1403,140,1382,303);g.s
 g.drawImage(images[3],1200,243,300,195,1200,243,300,195);g.restore()
 }
 g.restore()
+drawn=n
 }
 // Keep full-resolution artwork static. Animate only the small vapor layer.
 v.clearRect(0,0,410,310)
@@ -339,9 +369,15 @@ door.firstChild.textContent=t('Войти','Enter')
 door.onclick=async()=>{
   if(door.inert)return
   door.inert=true
-  const ready=[...images,$('#room')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())
   const wait=setTimeout(()=>door.firstChild.textContent=t('Загрузка…','Loading…'),180)
-  await Promise.race([Promise.all(ready),new Promise(resolve=>setTimeout(resolve,3500))])
+  if(!(await ready)){
+    clearTimeout(wait)
+    door.inert=false
+    door.firstChild.textContent=t('Повторить загрузку','Retry loading')
+    for(const img of [...images,$('#room')])if(!img.naturalWidth)img.src=img.getAttribute('src')
+    ready=prepareScene()
+    return
+  }
   clearTimeout(wait)
   door.classList.add('entered');main.inert=false
   render();draw(0);wake()

@@ -1,7 +1,7 @@
 import {specs,order,rivals} from './sim.js';
-const $=id=>document.getElementById(id), screens=['gate','title','garage','lobby','track'];
+const $=id=>document.getElementById(id), screens=['title','garage','lobby','track'];
 let show=null,showLoad=null,sceneScreen='gate',screenRequest=0;
-function screen(id){sceneScreen=id;screens.forEach(x=>$(x).hidden=x!==id);const host=$('showfloor'),wants=id==='title'||id==='garage';host.hidden=!wants;const req=++screenRequest;document.documentElement?.classList.add('ready');
+function screen(id){sceneScreen=id;screens.forEach(x=>$(x).hidden=x!==id);const host=$('showfloor'),wants=id==='title'||id==='garage'||id==='lobby';host.hidden=!wants;const req=++screenRequest;document.documentElement?.classList.add('ready');
  if(!wants){if(show){show.dispose();show=null;showLoad=null}return}
  host.dataset.stage=id;if(!showLoad)showLoad=import('./showroom.js').then(m=>m.openShowroom(host)).catch(e=>{console.warn('Garage preview unavailable',e.message);host.dataset.loaded='fallback';return null});
  showLoad.then(si=>{if(req!==screenRequest){if(si&&sceneScreen==='track'&&!show){si.dispose();showLoad=null}return}show=si;if(si){show.mode(id);si.select(index).catch(e=>console.warn('Showroom model',e.message))}})
@@ -16,8 +16,8 @@ function wakeAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkit
 function garage(){leave();$('photoPanel').hidden=true;token++;if(runner)runner.stop();music.volume=.51;release();screen('garage');$('paused').hidden=$('result').hidden=$('loading').hidden=true;playMusic();pick()}
 function pick(){const c=specs[index];show?.select(index).catch(e=>console.warn('Garage model',e.message));$('class').textContent=['ТУРБОКУПЕ  /  01','СРЕДНЕМОТОРНЫЙ  /  02','ГРАН-ТУРИЗМО  /  03'][index];$('model').textContent=c.name;$('specSpeed').textContent=Math.round(c.vmax*3.6);$('drivetrain').textContent=['Полный привод · Турбо','Задний привод · Трек','Гран-туризмо · Купе'][index];document.querySelectorAll('.garageNav button').forEach((b,i)=>{b.classList.toggle('chosen',i===index);b.setAttribute('aria-pressed',String(i===index))});$('garage').dataset.car=index}
 function selectCar(i){index=i;pick();tone(420,.08,.021,'sine',570)}
-let stickId=null;function neutral(){stickId=null;btnState.axis=0;$('stick').classList.remove('held');$('stick').setAttribute('aria-valuenow','0');$('thumb').style.transform='translate(-50%, -50%)'}
-function joystick(){let baseX,baseY,travel;const el=$('stick');function move(e){if(stickId!==e.pointerId)return;const dx=e.clientX-baseX,dy=e.clientY-baseY,d=Math.hypot(dx,dy),limit=Math.min(1,travel/Math.max(1,d)),x=dx*limit,y=dy*limit;let n=x/travel;btnState.axis=Math.sign(n)*Math.max(0,(Math.abs(n)-.055)/.945)**1.08;$('thumb').style.transform='translate(calc(-50% + '+x.toFixed(1)+'px), calc(-50% + '+y.toFixed(1)+'px))';const v=Math.round(btnState.axis*100);if(el.getAttribute('aria-valuenow')!==v+'')el.setAttribute('aria-valuenow',v+'');e.preventDefault()}
+let stickId=null;function neutral(){stickId=null;btnState.axis=0;$('wheel').style.transform='rotate(0deg)';$('stick').classList.remove('held');$('stick').setAttribute('aria-valuenow','0');$('thumb').style.transform='translate(-50%, -50%)'}
+function joystick(){let baseX,baseY,travel;const el=$('stick');function move(e){if(stickId!==e.pointerId)return;const dx=e.clientX-baseX,dy=e.clientY-baseY,d=Math.hypot(dx,dy),limit=Math.min(1,travel/Math.max(1,d)),x=dx*limit,y=dy*limit;let n=x/travel;btnState.axis=Math.sign(n)*Math.max(0,(Math.abs(n)-.055)/.945)**1.08;$('thumb').style.transform='translate(calc(-50% + '+x.toFixed(1)+'px), calc(-50% + '+y.toFixed(1)+'px))';$('wheel').style.transform='rotate('+btnState.axis*115+'deg)';const v=Math.round(btnState.axis*100);if(el.getAttribute('aria-valuenow')!==v+'')el.setAttribute('aria-valuenow',v+'');e.preventDefault()}
 el.onpointerdown=e=>{if(stickId!==null)return;stickId=e.pointerId;wakeAudio();const r=el.getBoundingClientRect();baseX=r.left+r.width/2;baseY=r.top+r.height/2;travel=r.width*.316;el.classList.add('held');try{el.setPointerCapture(stickId)}catch{}move(e)};el.onpointermove=move;function end(e){if(e.pointerId===stickId)neutral()}el.onpointerup=end;el.onpointercancel=end;el.onlostpointercapture=end;el.oncontextmenu=e=>e.preventDefault()}
 function release(){neutral();for(const k of ['gas','brake']){btnState[k]=false;$(k).classList.remove('on')}}
 function driveButton(id){let owner=null;const b=$(id);b.onpointerdown=e=>{if(owner!==null&&owner!==e.pointerId)return;e.preventDefault();wakeAudio();owner=e.pointerId;try{b.setPointerCapture(owner)}catch{};btnState[id]=true;b.classList.add('on')};function up(e){if(owner!==e.pointerId)return;owner=null;btnState[id]=false;b.classList.remove('on')}b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();b.addEventListener('dropControls',()=>{owner=null})}
@@ -67,12 +67,12 @@ $('retry').onclick=()=>net.live?lobby():go()
 const pressed=new Set()
 function keys(e){
  if($('track').hidden||!$('paused').hidden||!$('loading').hidden||!$('result').hidden)return
- if(e.code==='Escape'){pause();return}
+ if(e.code==='Escape'&&e.type==='keydown'){pause();return}
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'].includes(e.code))return
  e.preventDefault();if(e.type==='keydown')pressed.add(e.code);else pressed.delete(e.code)
  const held=(a,b)=>pressed.has(a)||pressed.has(b)
  btnState.gas=held('ArrowUp','KeyW');btnState.brake=held('ArrowDown','KeyS')
  btnState.axis=+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
- for(const k of ['gas','brake'])$(k).classList.toggle('on',btnState[k])
+ $('wheel').style.transform='rotate('+btnState.axis*90+'deg)';for(const k of ['gas','brake'])$(k).classList.toggle('on',btnState[k])
 }
 addEventListener('keydown',keys);addEventListener('keyup',keys)

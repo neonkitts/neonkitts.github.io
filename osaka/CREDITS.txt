@@ -1,0 +1,75 @@
+OSAKA AFTERHOURS
+An original mobile browser game. No Rockstar Games or Grand Theft Auto assets, logos or affiliation. The route is an artistic composite of Osaka districts, not a 1:1 road map.
+Technical design, menus, street dressing, procedural road materials, new tree geometry and textures, signs, audio and camera produced for this game.
+Three.js r160, GLTFLoader and BufferGeometryUtils: Three.js authors, MIT; see assets/THREE-LICENSE.txt.
+Textured 3D models: Mint Assets, CC0. Local versions optimised for mobile, including reduced map resolution; original model renders also used as garage portraits and distance LODs.
+https://mint.gg/free-3d-models/jdm-tuner-sports-car
+https://mint.gg/free-3d-models/orange-sports-car
+https://mint.gg/free-3d-models/silver-sports-car
+https://mint.gg/free-3d-models/japanese-kei-car
+https://mint.gg/free-3d-models/japanese-convenience-store
+https://mint.gg/free-3d-models/kyoto-machiya-townhouse
+https://mint.gg/free-3d-models/japanese-city-building
+
+CC0 photographic materials from Poly Haven:
+Qwantani Dusk 2 (Pure Sky), Greg Zaal and Jarod Guest: https://polyhaven.com/a/qwantani_dusk_2_puresky
+Modern Evening Street, Grzegorz Wronkowski: https://polyhaven.com/a/modern_evening_street (reflection environment and remapped architectural material samples).
+Asphalt 04, Sergej Majboroda and Jenelle van Heerden: https://polyhaven.com/a/asphalt_04
+
+Barlow Condensed by Jeremy Tribby and contributors, licensed under SIL Open Font License 1.1. See assets/Barlow-OFL.txt.
+
+Akari 7R close-detail body: "Car Concept" by Eric Chadwick / Darmstadt Graphics Group, based on the CC0 concept model by Unity Fan, distributed by Khronos glTF Sample Assets under CC BY 4.0:
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+https://creativecommons.org/licenses/by/4.0/
+Changes: mobile decimation, merged panels, four animated wheel groups, rest pose adjusted, new paint/glazing/optics/tires and garage portrait. Brand marks, license plate art and original material images were omitted. No endorsement.
+The steel river crossing and streets are designed for this race, inspired by Osaka river bridges and Nakanoshima; they do not reproduce an exact real-life route.
+
+Kaze R32 and Rei GT exterior/cabin/rolling gear: "Widebody Drift Coupe" and "V12 Grand Coupe" by vinish.dev.
+Source and license: https://vinish.dev/free-3d-models/sports-cars and https://creativecommons.org/licenses/by/4.0/
+Changes here: mesh simplification for mobile, grouped materials, new body paint and finish, wheel/cabin/braking/glazing treatments, gameplay animation, revised presentation and game-scale configuration. Models appear with permission under CC BY 4.0; their creator does not endorse this game. Mint car models above now serve as traffic and distance-only assets.
+
+Sakura grove — original four branching 3D crowns and eight matched LOD photographs of the geometry. Blossom photograph: Simon Launay (CC0), https://commons.wikimedia.org/wiki/File:Cherry_Blossom_(Unsplash).jpg ; bark surface: Poly Haven, CC0, https://polyhaven.com/a/sakura_bark . Edited, cropped, atlased; bark normal and color adapted.
+Japanese streetscape kit sources, CC0: https://3d.freegameui.net/ — Tokyo Zakkyo Building, Tokyo Kanban Kenchiku Shophouse, Tokyo Fashion Building Rounded Corner, Town Bus Stop, Town Parked Bicycle, Town Produce Flower Shopfront, Town Shitamachi Diner. Adapted meshes and custom texture packing by Osaka Afterhours. Original Osaka route is an arcade interpretation, not a surveyed road reproduction.
+Original Japanese streetscape kit geometry and surface textures:
+Free Game 3D Assets, CC0 1.0 Universal (public-domain dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+https://3d.freegameui.net/models/tokyo-zakkyo-building-kit
+https://3d.freegameui.net/models/tokyo-kanban-kenchiku-shophouse-kit
+https://3d.freegameui.net/models/tokyo-fashion-building-rounded-corner-kit
+https://3d.freegameui.net/models/town-shitamachi-diner-shopfront
+https://3d.freegameui.net/models/town-produce-flower-shopfront
+https://3d.freegameui.net/models/town-parked-bicycle-kit
+https://3d.freegameui.net/models/town-bus-stop-kit
+Local adaptation: assembly in building-scale independent meshes, street-facing coordinates, shared texture baking/packing, preservation of original repeat UV, shading adaptation, original Japanese signage and simulated warm window interiors/produce props.
+These are generic architectural pieces inspired by contemporary/traditional Japanese streets, not a 1:1 reconstruction or geospatial survey of Osaka.
+Noto Japanese lettering rasterized with the installed Noto Sans CJK and Noto Serif CJK under the SIL OFL 1.1. No fonts are bundled; only authored sign artwork is incorporated.
+Real Osaka photo-derived facade details; all photos CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Changes: cropped and rectified, modest saturation reduction and WebP compression; recolored/placed artistically, no exact surveyed facade implied.
+
+midosuji_stone_grid.webp — KishujiRapid — https://commons.wikimedia.org/wiki/File:Midosuji_Street_view_from_Osaka_Dojimahama_Tower.jpg
+midosuji_black_grid.webp — KishujiRapid — https://commons.wikimedia.org/wiki/File:Midosuji_Street_view_from_Osaka_Dojimahama_Tower.jpg
+midosuji_silver_low.webp — KishujiRapid — https://commons.wikimedia.org/wiki/File:Midosuji_Street_view_from_Osaka_Dojimahama_Tower.jpg
+midosuji_ribbon_glass.webp — KishujiRapid — https://commons.wikimedia.org/wiki/File:Midosuji_Street_view_from_Osaka_Dojimahama_Tower.jpg
+umeda_ekimae_glass.webp — Fotointheworld — https://commons.wikimedia.org/wiki/File:Osaka_Ekimae_2nd_Building_2025.JPG
+umeda_ekimae_white.webp — Fotointheworld — https://commons.wikimedia.org/wiki/File:Osaka_Ekimae_3rd_Building_2025.JPG
+umeda_grandfront_turquoise.webp — KishujiRapid — https://commons.wikimedia.org/wiki/File:Grand_Front_Osaka_tower_B.jpg
+grand_green_ribbon.webp — Fotoinjp — https://commons.wikimedia.org/wiki/File:Grand_Green_Osaka_South_Gate_Tower_2025.jpg
+grand_gate_horizontal.webp — RuinDig/Yuki Uchida — https://commons.wikimedia.org/wiki/File:Osaka---2025-02-15_009.jpg
+next21_panel_timber.webp — Ty19080914 — https://commons.wikimedia.org/wiki/File:Next_21.jpg
+next21_glazed_balcony.webp — Ty19080914 — https://commons.wikimedia.org/wiki/File:Next_21.jpg
+joterras_store_ribbon.webp — Ty19080914 — https://commons.wikimedia.org/wiki/File:Jo-Terras_Osaka.jpg
+
+Fourteen real Osaka City building outlines from Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism, 2025: https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/27100-bldg-lod2-texture-latest/tileset.json . CC BY 4.0 (https://www.mlit.go.jp/plateau/faq/). Selected from official LOD2 architecture in Kita and Chuo wards, decoded into game-space metre coordinates, UVs rebuilt, separate artistic photography applied. Route and the relative placement of the buildings are an interpretation, not a geographic reconstruction.
+
+Osaka Afterhours — powertrain, contact and road sound
+
+Engine loop series by domasx2; originating publication: https://opengameart.org/content/racing-car-engine-sound-loops ; CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ . Accessible redistributor and license notes: https://github.com/yashimosh/border-run/blob/main/CREDITS.md . Filtered, loop-conditioned, crossfaded, pitch-tracked to transmission and RPM.
+
+Impact by Kenney and skid by Landeplage, distributed by Kenney in the CC0 Starter Kit Racing: https://github.com/KenneyNL/Starter-Kit-Racing . Real-time impact gain, pan, chassis/body resonances and tyre treatment added for this game.
+
+Tires on Gravel Road 1 (Freesound #251661), CC0 as documented by the redistributor: https://github.com/yashimosh/border-run/blob/main/CREDITS.md ; original: https://freesound.org/s/251661/ . Edited, band-limited, looped and combined into surface-speed layers.
+
+Additional wind, chassis transients, shift and curb resonances, dynamic mix, spatialization, looping and processing: original Osaka Afterhours production. No GTA audio is used. No audio input, microphone or third-party audio request.
+
+Typography: Russo One and Exo 2, SIL Open Font License. See assets/russo-OFL.txt and assets/exo-OFL.txt.
+Okawa, original instrumental score for Osaka Afterhours. Synthesized koto, shamisen, shakuhachi and taiko, with an original plucked-string menu cue.

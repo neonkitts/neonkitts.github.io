@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 760">
+<defs>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.6" fill="#100b32"/></pattern>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="skewX(-19)"><path d="M0 0h16v16H0zm16 16h16v16H16z" fill="#f6efef"/></pattern>
+</defs>
+<path d="M0 0H567L326 305l172-120-184 246 91-35L242 625 358 547 187 760H0Z" fill="#ff1f6f"/>
+<path d="M0 0H599L302 316l115-33L174 607 72 760H0Z" fill="url(#dots)"/>
+<path d="M0 0H502L285 251L479 161 278 398 586 271 202 566 398 461 123 760H0Z" fill="#0b0824"/>
+<path d="M0 23L614 0 91 124 530 74 76 266 430 201 104 413 526 274 25 640 357 508 78 760H0Z" fill="#160d35"/>
+<path d="M0 650l495-160L0 688zM0 704l433-142L0 735zM374 40L623 0 340 67Z" fill="#42ffe6"/>
+<path d="M0 677L519 465 0 735Z" fill="#ef206e"/>
+<path d="M0 685l512-228L0 760Z" fill="url(#grid)" opacity=".78"/>
+<path d="M0 200L561 48 0 261ZM0 380l655-142L0 465ZM0 566l572-188L0 594Z" fill="#0a0723"/>
+</svg>

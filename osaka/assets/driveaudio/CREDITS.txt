@@ -1,0 +1,9 @@
+Osaka Afterhours — powertrain, contact and road sound
+
+Engine loop series by domasx2; originating publication: https://opengameart.org/content/racing-car-engine-sound-loops ; CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ . Accessible redistributor and license notes: https://github.com/yashimosh/border-run/blob/main/CREDITS.md . Filtered, loop-conditioned, crossfaded, pitch-tracked to transmission and RPM.
+
+Impact by Kenney and skid by Landeplage, distributed by Kenney in the CC0 Starter Kit Racing: https://github.com/KenneyNL/Starter-Kit-Racing . Real-time impact gain, pan, chassis/body resonances and tyre treatment added for this game.
+
+Tires on Gravel Road 1 (Freesound #251661), CC0 as documented by the redistributor: https://github.com/yashimosh/border-run/blob/main/CREDITS.md ; original: https://freesound.org/s/251661/ . Edited, band-limited, looped and combined into surface-speed layers.
+
+Additional wind, chassis transients, shift and curb resonances, dynamic mix, spatialization, looping and processing: original Osaka Afterhours production. No GTA audio is used. No audio input, microphone or third-party audio request.

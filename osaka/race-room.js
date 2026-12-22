@@ -1,4 +1,4 @@
-import {carContact,fresh,tick,rivals,lanes} from './sim.js'
+import {carContact,fresh,tick,rivals,lanes} from './sim.js?v=night04'
 export const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,12)
 export const profile=p=>({name:clean(p?.name),type:[0,1,2].includes(p?.type)?p.type:0})
 const input=p=>({gas:!!p?.gas,brake:!!p?.brake,axis:Math.max(-1,Math.min(1,Number(p?.axis)||0))})

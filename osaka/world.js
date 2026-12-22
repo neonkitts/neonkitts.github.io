@@ -1,5 +1,5 @@
-import {net} from './network.js';
-import {rivals,order} from './sim.js';
+import {net} from './network.js?v=night04';
+import {rivals,order} from './sim.js?v=night04';
 import {prepareVehicleFinish} from './vehicle-finish.js';
 import * as T from './assets/three.js';
 import {installFilm} from './film.js';
@@ -7,7 +7,7 @@ import {createPowertrain} from './powertrain-audio.js';
 import {loadDistrictKit} from './district-kit.js';
 import {districtConfig,lodTrees,photoSpecs} from './district-config.js';
 import {GLTFLoader} from './assets/loader.js';
-import {heroLengths,heroWidths,trafficLengths,trafficWidths,specs,clamp,fresh,tick,sector,districts,center,slope,bend} from './sim.js';
+import {heroLengths,heroWidths,trafficLengths,trafficWidths,specs,clamp,fresh,tick,sector,districts,center,slope,bend} from './sim.js?v=night04';
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI;
 const R=(n)=>{let v=Math.sin(n*127.13+83.41)*41214.49;return v-Math.floor(v)};
 function tex(canvas){const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t}

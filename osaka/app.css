@@ -294,3 +294,50 @@ body,body *{font-family:Man,Arial,sans-serif!important;font-weight:680}
 #fleetSlots .active{background:#ee174e;color:white;border-color:#ff9db6;box-shadow:0 0 9px #ee174e}
 #garage.editing #fleetSlots{display:none}
 @media(max-aspect-ratio:1.55){#garage .mast strong{display:none}#fleetSlots{left:43%}}
+#app #hand{display:flex;position:absolute;right:0;bottom:calc(clamp(73px,22vh,120px) + 12px);height:clamp(34px,9vh,52px);width:100%;transform:skew(-7deg);align-items:center;justify-content:center;letter-spacing:.1em;background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 4px),linear-gradient(#8c2737,#440d22);border:2px solid #e88783;border-radius:7px;box-shadow:inset 0 2px #ffbebf66,0 4px #200d20;color:#fff4df;font:900 italic clamp(11px,2.7vh,17px) Arial;touch-action:none}
+#app #hand.on{background:#fa294c;transform:translateY(3px) skew(-7deg);box-shadow:0 0 16px #ff3b5a}
+#driftRead{position:absolute;top:19%;left:50%;transform:translateX(-50%) skew(-12deg);font:italic 950 clamp(14px,4.5vh,30px) Arial;color:#ffdc52;text-shadow:2px 2px #611244,0 0 10px #ec3868;pointer-events:none;white-space:nowrap}
+#app .titleplate,#garage #tuner,#app .modelplate{
+ --sheen:linear-gradient(114deg,#ff9daa38 0%,#e5d2ff08 22%,transparent 44%,#7af7ff19 82%,#71c3e308);
+ --grain:repeating-linear-gradient(0deg,#aaa9db09 0 1px,transparent 1px 3px);
+ --knurl:repeating-conic-gradient(#1c1f2b 0 25%,#0c0c17 25% 50%) 0 0/5px 5px;
+ --rim:linear-gradient(122deg,#ebc3cc,#615668 12%,#161622 26%,#827688 58%,#e5f4ff 78%,#45445a 93%);
+ background:var(--sheen) padding-box,var(--grain) padding-box,linear-gradient(145deg,#393746,#191925 46%,#10131a) padding-box,var(--rim) border-box;
+ border:clamp(3px,.65vh,7px) solid transparent;border-radius:clamp(11px,2vh,21px);
+ box-shadow:inset 1px 2px 2px #fff5,inset -3px -4px 3px #05060ea8,0 1px #8e8693,-1px 3px #494354,-2px 6px #302939,-3px 9px #151221,-4px 11px #070710,-6px 12px 1px #403745,-11px 23px 19px #030211bc,0 0 27px #ea226326;
+ overflow:visible;isolation:isolate;transform-style:preserve-3d
+}
+#app .titleplate{width:34vw;left:4.6vw;top:47%;padding:4.6vh 2.45vw 4vh;transform:translateY(-50%) perspective(1200px) rotateY(15deg) rotateX(3deg) rotateZ(-2deg)}
+#app .titleplate:before,#garage #tuner:before,#app .modelplate:before{content:"";display:block;position:absolute;inset:1.7vh .9vw;border:2px solid #070911;border-radius:7px;background:linear-gradient(136deg,#ffffff1c,transparent 36%,#0001 44%,#73dcff0e),var(--knurl);box-shadow:inset 2px 3px 7px #030308,inset -2px -1px #fff1,0 1px 1px #fff5;z-index:-1;pointer-events:none}
+.fasteners{position:absolute;inset:.6vh .31vw;pointer-events:none}
+.fasteners i{display:block;position:absolute;width:clamp(6px,1.65vh,14px);aspect-ratio:1;border-radius:50%;background:linear-gradient(41deg,transparent 42%,#060813 45% 54%,#fff7 57%,transparent 59%),radial-gradient(at 32% 21%,#f7f4fd,#677083 52%,#1b1823 64%,#a296a3 80%);box-shadow:0 1px 1px #000,0 0 0 1px #141424,0 0 0 2px #fdd3}
+.fasteners i:nth-child(even){right:0;transform:rotate(75deg)}.fasteners i:nth-child(n+3){bottom:0}
+#app #title .clampbar{display:flex;position:relative;inset:auto;transform:none;align-items:center;justify-content:space-between;height:4vh;width:100%;margin:0 0 2.4vh;color:#b6c4ce;font:900 italic min(1.23vw,2.4vh) Arial;letter-spacing:.18em;box-shadow:none;border:0;background:none}
+.lamps{display:block;width:42%;height:1.6vh;min-height:4px;background:repeating-linear-gradient(90deg,transparent 0 7%,#090b16 7% 10%),linear-gradient(90deg,#27ecc5 0 50%,#ffc657 50% 70%,#ff2456 70%);border:1px solid #040612;box-shadow:0 1px #fff5,0 0 8px #fc426861;transform:skew(-15deg)}
+#app #title .loc{width:100%;display:block;letter-spacing:.29em;font-size:min(1.8vw,3.3vh)!important;color:#fbeccc;text-shadow:0 1px #000;margin:0 0 1.6vh}
+#app #title h1{margin:0 0 3.6vh;line-height:1.01;letter-spacing:-.061em;transform:skew(-10deg) rotate(-4deg);font-size:min(5.55vw,11vh);color:#f5eded;-webkit-text-stroke:.4px #ffffec;text-shadow:0 1px #9f9daa,0 2px #75627a,-1px 3px #544056,-2px 5px #271b36,-4px 7px 5px #000}
+#app #title h1 em{font-size:1.22em!important;letter-spacing:-.042em;color:#ff3153;-webkit-text-stroke:1px #ffafb1;text-shadow:0 1px #ac092c,0 2px #a50f32,-1px 4px #601029,-1px 6px #3e0823,-4px 8px 3px #000,0 0 17px #ff104467}
+#app #title .deck{display:flex;justify-content:center;gap:.7vw;align-items:center;font:900 min(1.13vw,2.51vh) Arial;letter-spacing:.06em;color:#acb9c8;margin:0 0 2.6vh}
+#app #title .deck b{font:900 min(1.55vw,3vh) monospace;background:#030c14;color:#5fffe0;box-shadow:inset 0 3px 4px black,0 1px #fff4;padding:.37em .58em;border-radius:3px;text-shadow:0 0 7px #15d7f7}
+#app #title #start{display:flex;position:relative;margin:auto;justify-content:center;align-items:center;gap:1.2vw;transform:none;clip-path:none;border-radius:100px;padding:.8vh 1.2vw;width:94%;height:12.7vh;min-height:39px;max-height:106px;background:linear-gradient(103deg,#161823,#393742 40%,#201e27);border:2px solid #070712;box-shadow:inset 0 3px 3px #070711,0 1px 1px #fff5;font:italic 1000 min(2.56vw,5vh) Arial;color:#fff7e5;letter-spacing:.02em;text-shadow:0 3px #000}
+#start .switch{flex:none;width:clamp(30px,9.6vh,80px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 44% 42%,#ff414c 0 17%,#bf002b 44%,#ff8591 46%,#63031b 50% 56%,#100810 59% 66%,transparent 67%),conic-gradient(#fbf3da,#504355,#fff,#231f39,#bbb,#fbf3da);box-shadow:0 3px 3px #000,0 0 13px #ff093d77;display:grid;place-items:center;font:900 clamp(13px,4.2vh,37px) Arial;color:white;text-shadow:0 0 5px #fff9}
+#start .ignition{font:900 min(.98vw,2vh) monospace;color:#ff637b;text-align:left;line-height:1.1}
+#start:active .switch{transform:translateY(3px);filter:brightness(1.6)}
+#garage #tuner{transform:perspective(1150px) rotateY(13deg) rotateX(2deg) rotateZ(-1.7deg);top:14%;width:40.5vw;max-height:none;padding:3.1vh 2vw}
+#garage #tuner:before{inset:1.45vh .76vw}
+#garage #tuner .tuneHead{margin:0 0 2vh;position:relative}
+#garage #tuner .tuneHead span{text-shadow:0 1px #be9a9b,-1px 2px #705570,-2px 4px #291827,-3px 5px 4px #000}
+#garage #tuner .tuneHead em{color:#ff3258;font-weight:900;text-shadow:0 1px 0 #27081b,0 0 7px #ff2b4b}
+#garage #bayName{position:relative;border-radius:4px;padding:.93vh .6em;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px),linear-gradient(165deg,#103a40,#041219 67%);box-shadow:0 1px #dadaea66,inset 0 3px 7px #000,inset 0 -1px #53efda40}
+#bayName .lamps{position:absolute;right:2%;top:36%;width:21%;height:27%}
+#garage #zones{gap:1.85vh .6vw;padding:.5vh 0}
+#garage #tuner #zones button,#garage #tuner #shopClose,#garage #tuner #buy,#garage #tuner #samples button{border:1px solid #777383;box-shadow:inset 0 2px #fff4,inset 1px 0 1px #fff2,inset 0 -2px #0004,0 2px #494755,0 4px #222131,0 6px #06070e,-2px 7px 5px #0008,0 0 0 2px #070715;background:linear-gradient(167deg,#626270,#393946 51%,#242532);text-shadow:0 1px 1px black;border-radius:5px;color:#fff5e5;transition:transform .09s ease,filter .14s}
+#garage #tuner #zones button.lit,#garage #tuner button:active,#garage #tuner #samples button.lit{transform:translateY(3px);background:linear-gradient(#166169,#052530);color:#74fff6;text-shadow:0 0 6px #40fff8;box-shadow:inset 0 2px 7px #011319,0 1px #35efef,0 4px 8px #0cf2!important;border-color:#43ffec}
+#garage #tuner #samples{margin:2.5vh 0 2.25vh;box-shadow:inset 0 3px 6px #000,0 1px #aea4bc60;border-radius:6px;padding:1vh .65vw 2vh}
+#garage #tuner #samples button{height:clamp(24px,9.8vh,90px);background:radial-gradient(ellipse at 50% 0%,#494952,#12121a 85%)}
+#garage #tuner #buy:not(:disabled){background:linear-gradient(#ff5267,#c9002f 66%,#ad0626);border-color:#ff909b;box-shadow:inset 0 2px #fff5,0 2px #951632,0 5px #4f0215,0 7px 3px #000}
+#garage #tip{margin-top:2.4vh}
+#garage #tuner button:hover{filter:brightness(1.22)}
+#garage .modelplate .speedSpec{padding:.8vh .6em;border-radius:4px;box-shadow:inset 0 3px 6px #000,0 1px #ffffff36;background:repeating-linear-gradient(0deg,#0002 0 2px,transparent 2px 4px),#0c1119}
+@media(max-height:345px){#garage #tuner{top:14%;padding-block:2.7vh}#garage #zones{margin:1.4vh 0;gap:2vh .7vw}}
+@media(max-aspect-ratio:1.65){#garage #tuner{width:43%;left:1.5%}#app #title #start .ignition{display:none}}

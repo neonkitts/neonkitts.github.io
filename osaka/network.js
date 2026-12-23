@@ -28,7 +28,7 @@ export function join(code,player,controls,go,onFail){
    $('raceNow').hidden=!host;status(host?'Передай код друзьям и запускай заезд':'Ждём старта от организатора')
   }
   if(d.k==='load'){net.live=true;net.loading=true;go()}
-  if(d.k==='green'){net.loading=false;clearInterval(pulse);pulse=setInterval(()=>send({k:'input',gas:!!controls.gas,brake:!!controls.brake,axis:controls.axis||0}),50)}
+  if(d.k==='green'){net.loading=false;clearInterval(pulse);pulse=setInterval(()=>send({k:'input',gas:!!controls.gas,brake:!!controls.brake,hand:!!controls.hand,axis:controls.axis||0}),50)}
   if(d.k==='frame'){
    net.frame=d;net.frame.at=performance.now()
    if(d.time>=180){clearInterval(pulse);clearInterval(watch)}
@@ -39,7 +39,7 @@ export function join(code,player,controls,go,onFail){
 export function launch(){send?.({k:'start'})}
 export function ready(){send?.({k:'ready'})}
 
-import {RaceRoom} from './race-room.js?v=night06'
+import {RaceRoom} from './race-room.js?v=night07'
 function channel(hostCode){
  if(endpoint)return new WebSocket(endpoint)
  const emitter={},id=hostCode||Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')

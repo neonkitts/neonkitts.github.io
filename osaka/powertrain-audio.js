@@ -74,7 +74,7 @@ export function createPowertrain(getAudio,opts={}){
   tt(nodes.engFilt.frequency,720+pr.inlet*(.22+.78*load)+r*2350,t,.050);
   if(kind!==st.index){tt(nodes.engLow.gain,(pr.bass-1)*10+1.9,t);kind=st.index}
   const tyre=clamp((st.slip-.13)/.77),rub=Math.pow(tyre,.78)*(.89-.55*st.rough)*clamp(m/4);
-  tt(nodes.rubberBus.gain,rub*.62,t,rub>lastRubber?.020:.092);tt(nodes.rubberColor.frequency,3190+Math.min(3300,m*55)+tyre*470,t);
+  tt(nodes.rubberBus.gain,rub*(.62+.21*(st.lock||0)),t,rub>lastRubber?.020:.092);tt(nodes.rubberColor.frequency,3190+Math.min(3300,m*55)+tyre*470+Math.sin(st.elapsed*14)*tyre*155-(st.lock||0)*620,t);
   tt(nodes.rubberPan.pan,clamp((st.slideV*.06+st.steer*.095),-.44,.44),t);
   tt(layers.rubber.b.playbackRate,clamp(.81+m*.0067+tyre*.205+Math.sin(st.s*.21)*.012,.8,1.49),t,.055);
   if(rub>.24&&lastRubber<=.24)marker('rubber-on',t,st.elapsed,rub);

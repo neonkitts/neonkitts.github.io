@@ -15,9 +15,9 @@ export const heights=[1.27,1.21,1.32]
 for(const c of specs.slice(3)){heroLengths.push(c.length);heroWidths.push(c.width);heights.push(c.height)}
 trafficWidths.splice(0,4,...heroWidths);trafficLengths.splice(0,4,...heroLengths)
 export const lanes=[-5.85,-1.95,1.95,5.85],clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
-export function center(s){return 30*Math.sin(s/110)+59*Math.sin(s/247+.7)+17*Math.sin(s/75-1)}
-export function slope(s){return 30/110*Math.cos(s/110)+59/247*Math.cos(s/247+.7)+17/75*Math.cos(s/75-1)}
-export function bend(s){return -(30/12100*Math.sin(s/110)+59/61009*Math.sin(s/247+.7)+17/5625*Math.sin(s/75-1))}
+export function center(s){return 5.8*Math.sin(s/43)+30*Math.sin(s/110)+59*Math.sin(s/247+.7)+17*Math.sin(s/75-1)}
+export function slope(s){return 5.8/43*Math.cos(s/43)+30/110*Math.cos(s/110)+59/247*Math.cos(s/247+.7)+17/75*Math.cos(s/75-1)}
+export function bend(s){return -(5.8/1849*Math.sin(s/43)+30/12100*Math.sin(s/110)+59/61009*Math.sin(s/247+.7)+17/5625*Math.sin(s/75-1))}
 export const districts=['Наканосима','Китахама','Сакура-номия'];
 export function sector(s){return Math.floor(s/720)%3}
 export const rivals=[
@@ -53,9 +53,9 @@ function raceLine(c,st,dt){
  if(!st.traffic.some(v=>v!==c&&Math.abs(c.s-v.s)<5.3&&Math.abs(c.x+step-v.x)<2.32&&step*(v.x-c.x)>0)&&!(Math.abs(st.s-c.s)<5.5&&Math.abs(c.x+step-st.x)<2.44&&step*(st.x-c.x)>0))c.x+=step
 }
 
-export function fresh(index=0){return {index,damage:[0,0,0,0],wear:0,boost:0,nextGate:0,gear:1,rpm:driveModels[index].idle,shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3}))]}}
+export function fresh(index=0){return {index,rearSpin:0,drift:0,driftPT:0,driftTime:0,lock:0,transfer:0,roll:0,damage:[0,0,0,0],wear:0,boost:0,nextGate:0,gear:1,rpm:driveModels[index].idle,shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3}))]}}
 export const gateX=i=>lanes[[1,2,3,2,0,1,3,0][i%8]]
-export function points(st){return Math.floor(st.s/25)+st.pass*12}
+export function points(st){return Math.floor(st.s/25)+st.pass*12+Math.floor(st.driftPT)}
 const spring=(x,target,hz,dt)=>x+(target-x)*(1-Math.exp(-dt*hz));
 const unit=x=>clamp(x,0,1);
 const driveModels=[
@@ -95,29 +95,63 @@ export function tick(st,input,dt){if(dt<=0||st.elapsed>=180)return;
  const limit=spec.vmax*(1-.14*st.wear)+(st.boost>0?14:0)
  st.gripLoss=Math.max(0,st.gripLoss-dt*(.65+(Math.sign(steer)===-Math.sign(st.slideV)?Math.abs(steer)*.60:0)));
  let throttle=(spec.acc*(1-.22*st.wear)+(st.boost>0?12:0))*(1-.72*(st.v/limit)**1.67)*st.drive*(st.shift>0?.53:1)*(1-.23*st.gripLoss-.32*st.rough);
- const resistance=.67+.00039*st.v**2+st.rough*(1.1+st.v*.081)+st.gripLoss*(1.9+.036*st.v)+(input.brake?16.2*(1-.34*st.rough-.17*st.gripLoss):0);
+ const resistance=.67+st.lock*5.8+Math.abs(st.drift)*8.5+.00039*st.v**2+st.rough*(1.1+st.v*.081)+st.gripLoss*(1.9+.036*st.v)+(input.brake?16.2*(1-.34*st.rough-.17*st.gripLoss):0);
  st.v=clamp(st.v+(throttle-resistance)*dt,0,Math.max(limit,st.v-7*dt));
- const curve=bend(st.s)*st.v*st.v*.55,wanted=(st.steer+.035*(st.damage[3]-st.damage[2]))*spec.grip*(2.55+Math.min(7.35,st.v*.215))*unit(st.v*.4);
- const mu=(12.4*tune.wheels*(1-.21*st.wear))*(1-.56*st.gripLoss-.37*st.rough)*(input.brake?.81:1),need=(wanted-st.vx)*4.65-curve;
- st.vx+=clamp(need,-mu,mu)*dt;
- // Chassis heading and travel direction are independent. A collision stores real lateral momentum.
- const counter=steer*st.slideV<-.06?Math.abs(steer):0;
- st.slideV*=Math.exp(-dt*(1.38-.35*st.gripLoss+.8*counter+.80*st.rough));if(Math.abs(st.slideV)<.008)st.slideV=0;
- const heading=clamp(Math.atan2(st.vx,Math.max(st.v,3.5))*.65+st.steer*.032,-.125,.125);
- st.yawRate+=((15.7-st.gripLoss*6)*(heading-st.bodyYaw)-(4.95-st.gripLoss*2.4)*st.yawRate)*dt;st.bodyYaw=clamp(st.bodyYaw+st.yawRate*dt,-.67,.67);
- const driftFraction=unit((Math.abs(st.slideV)+Math.abs(st.bodyYaw-Math.atan2(st.vx+st.slideV,Math.max(st.v,4.5)))*Math.min(st.v,35))*.17);
+ // Road frame. Rear tyre saturation increases with braking and lateral load.
+ const speed=st.v,stability=unit((speed-5)/10),rwd=(spec.drive??st.index)===1
+ const curve=bend(st.s)*speed*speed*.56
+ const steerAngle=st.steer*spec.grip+.035*(st.damage[3]-st.damage[2])
+ const travel=Math.atan2(st.vx+st.slideV,Math.max(speed,4))
+ const slip=st.bodyYaw-travel
+ const counter=Math.max(0,-st.steer*Math.sign(st.drift||slip))
+ st.lock=spring(st.lock,input.hand?1:0,input.hand?16:5,dt)
+ st.transfer=spring(st.transfer,clamp((preV-speed)/(dt*17),-.68,1),7,dt)
+ const rearLoad=clamp(1-.23*st.transfer-.81*st.lock-.35*st.gripLoss-.12*st.wear,.13,1.13)
+ const driveSlip=rwd?st.drive*(.18+.25*unit(speed/38)):.12*st.drive
+ const entry=stability*unit(st.lock*1.25+Math.abs(st.steer)*unit((speed-24)/19)*(.21+driveSlip)+Math.abs(curve)*.014-.2)
+ const dir=Math.abs(st.drift)>.135?Math.sign(st.drift):Math.sign(st.steer)
+ const sustain=unit(Math.abs(st.drift)*4)*driveSlip*(1-counter)*stability
+ const demand=dir*(rwd?.72:.57)*unit((entry*(.24+.76*Math.abs(st.steer))+.46*sustain)*(1-.76*counter))
+ st.drift=spring(st.drift,demand,Math.abs(demand)>Math.abs(st.drift)?4.5:1.5+rearLoad*1.6+counter*2.6,dt)
+ const wanted=(steerAngle*(1-.48*st.lock)+st.drift*.51)*(2.55+Math.min(7.35,speed*.215))*unit(speed*.4)
+ const mu=12.4*tune.wheels*(1-.21*st.wear)*(1-.56*st.gripLoss-.37*st.rough)*(input.brake?.81:1)*(.62+.38*rearLoad)
+ const need=(wanted-st.vx)*(4.65-2.4*st.lock)-curve
+ // Slip at each axle, with reduced rear cornering force when the wheels lock.
+ const wheelbase=heroLengths[st.index]*.601
+ const frontShare=rwd?.51:.58,lf=wheelbase*(1-frontShare),lr=wheelbase*frontShare
+ const wheelAngle=steerAngle*(.12+.19/(1+speed*.12))
+ const localLat=(st.vx+st.slideV)*Math.cos(st.bodyYaw)-speed*Math.sin(st.bodyYaw)
+ const localLong=Math.max(4,speed*Math.cos(st.bodyYaw)+(st.vx+st.slideV)*Math.sin(st.bodyYaw))
+ const frontSlip=wheelAngle-Math.atan2(localLat+lf*st.yawRate,localLong)
+ const rearSlip=-Math.atan2(localLat-lr*st.yawRate,localLong)
+ const frontForce=mu*frontShare*(1+.16*st.transfer)*Math.tanh(6.8*frontSlip)
+ const rearForce=mu*(1-frontShare)*rearLoad*Math.tanh(7.3*rearSlip)
+ const freeSlide=stability*unit(.64*st.lock+.49*Math.abs(st.drift))
+ const lateral=clamp(need,-mu,mu)*(1-freeSlide)+(frontForce*Math.cos(wheelAngle)+rearForce-curve)*freeSlide
+ st.rearSpin+=speed*(1-.975*st.lock)*(1+driveSlip*Math.abs(st.drift))*dt
+ 
+ st.vx+=lateral*dt
+ st.roll=spring(st.roll,clamp((lateral+curve)*.0048,-.09,.09),6,dt)
+ st.slideV*=Math.exp(-dt*(1.38-.35*st.gripLoss+.8*counter+.80*st.rough));if(Math.abs(st.slideV)<.008)st.slideV=0
+ const heading=clamp(travel*.69+st.steer*.032,-.18,.18)+st.drift
+ const yawTorque=(26+st.lock*19)*(heading-st.bodyYaw)-(7.1-st.gripLoss*2.4+counter)*st.yawRate
+ st.yawRate+=(yawTorque+freeSlide*(lf*frontForce-lr*rearForce)/(.245*wheelbase*wheelbase))*dt;st.bodyYaw=clamp(st.bodyYaw+st.yawRate*dt,-.79,.79)
+ if(Math.abs(slip)>.16&&speed>10&&st.hit===0&&st.rough<.25&&Math.abs(st.drift)>.07){
+ st.driftTime+=dt;st.driftPT+=dt*speed*Math.min(.62,Math.abs(slip))*.72
+ }else st.driftTime=0
+  const driftFraction=unit((Math.abs(st.slideV)+Math.abs(st.bodyYaw-Math.atan2(st.vx+st.slideV,Math.max(st.v,4.5)))*Math.min(st.v,35))*.17);
  const loadFraction=unit((Math.abs(need)-mu*.91)/(mu*2.72))*unit((st.v-8)/18);
- const slipEnergy=Math.max(st.gripLoss*.69,driftFraction,loadFraction*.62,input.brake?unit((st.v-13)/35)*.39:0)*unit(st.v*.32);
+ const slipEnergy=Math.max(st.lock*.9,Math.abs(slip)*1.95,st.gripLoss*.69,driftFraction,loadFraction*.62,input.brake?unit((st.v-13)/35)*.39:0)*unit(st.v*.32);
  st.slip=spring(st.slip,slipEnergy,slipEnergy>st.slip?15:3.9,dt);st.x+=dt*(st.vx+st.slideV);
  const over=Math.abs(st.x)-st.edgeLimit+.35;if(over>0){const sign=Math.sign(st.x);st.vx-=sign*Math.min(17,over*22)*dt;if(st.slideV*sign>0)st.slideV*=Math.exp(-dt*over*7)}
  if(Math.abs(st.x)>st.edgeLimit){const side=Math.sign(st.x);const inward=(st.vx+st.slideV)*side
  if((inward>1.3||inward>.05&&st.v>18)&&st.v>2&&st.elapsed>(st.nextWall||0)){
  const strength=unit(inward*.075+st.v*.006);st.nextWall=st.elapsed+.47
- st.impact=strength;st.hit=.65;st.impactSide=side;st.collisions++;st.gripLoss=Math.max(st.gripLoss,strength*.76)
+ st.drift*=.22;st.impact=strength;st.hit=.65;st.impactSide=side;st.collisions++;st.gripLoss=Math.max(st.gripLoss,strength*.76)
  st.slideV=-side*inward*.46;st.yawRate=-side*strength*2.38;st.v*=1-strength*.29
  st.notice=.76;st.noticeText='Ограждение';emit(st,'impact',strength,side,{panel:'flank',wall:true})}
  st.x=side*st.edgeLimit;if(st.vx*side>0)st.vx=0;if(st.slideV*side>0)st.slideV*=-.19;st.v=Math.max(0,st.v-12*dt)}
- st.s+=st.v*dt;st.top=Math.max(st.top,st.v);transmission(st,input,spec,dt);
+ st.s+=st.v*dt*(1-.18*Math.abs(st.drift));st.top=Math.max(st.top,st.v);transmission(st,input,spec,dt);
  const yaw=Math.abs(st.bodyYaw),pW=heroWidths[st.index]*.5*Math.cos(yaw)+heroLengths[st.index]*.5*Math.sin(yaw),pL=heroLengths[st.index]*.5*Math.cos(yaw)+heroWidths[st.index]*.5*Math.sin(yaw);
 for(const car of st.traffic){car.prevS=car.s;if(car.rival)raceLine(car,st,dt);car.cruise??=car.v}
 for(const car of st.traffic){const W=pW+trafficWidths[car.type]*.5+.11,L=pL+trafficLengths[car.type]*.5+.13;car.safeW=W;car.safeL=L;let target=car.cruise;

@@ -1,9 +1,10 @@
-import {specs,order,rivals} from './sim.js?v=night04';
+import {wallet,save,colors,labels,prints,anime} from './livery.js?v=night05'
+import {points,specs,order,rivals} from './sim.js?v=night05';
 const $=id=>document.getElementById(id), screens=['title','garage','lobby','track'];
 let show=null,showLoad=null,sceneScreen='gate',screenRequest=0;
 function screen(id){sceneScreen=id;screens.forEach(x=>{if($(x))$(x).hidden=x!==id});const host=$('showfloor'),wants=id==='title'||id==='garage'||id==='lobby';host.hidden=!wants;const req=++screenRequest;document.documentElement?.classList.add('ready');
  if(!wants){if(show){show.dispose();show=null;showLoad=null}return}
- host.dataset.stage=id;if(!showLoad)showLoad=import('./showroom.js?v=night04').then(m=>m.openShowroom(host)).catch(e=>{console.warn('Garage preview unavailable',e.message);host.dataset.loaded='fallback';return null});
+ host.dataset.stage=id;if(!showLoad)showLoad=import('./showroom.js?v=night05').then(m=>m.openShowroom(host)).catch(e=>{console.warn('Garage preview unavailable',e.message);host.dataset.loaded='fallback';return null});
  showLoad.then(si=>{if(req!==screenRequest){if(si&&sceneScreen==='track'&&!show){si.dispose();showLoad=null}return}show=si;if(si){show.mode(id);si.select(index).catch(e=>console.warn('Showroom model',e.message))}})
 }
 const nav=navigator,ua=nav.userAgent,phone=/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(ua)||nav.userAgentData?.mobile===true&&!/iPad|Tablet/i.test(ua);
@@ -24,7 +25,7 @@ function driveButton(id){let owner=null;const b=$(id);b.onpointerdown=e=>{if(own
 function clear(){pressed.clear();release();for(let k of ['brake','gas'])$(k).dispatchEvent(new Event('dropControls'))}
 function pause(){$('paused').querySelector('h2').textContent=net.live?'Заезд идёт':'Пауза';if(runner&&runner.pause()){blockControls(true);clear();music.pause();$('paused').hidden=false}}
 async function go(){tone(740);music.volume=.48;playMusic(true);blockControls(false);const my=++token;wakeAudio();clear();screen('track');$('loading').hidden=false;$('paused').hidden=$('result').hidden=true;$('loadtitle').textContent='Готовим трассу';$('loadnote').textContent='За 3 минуты проедь дальше Рин, Кая и Юны';$('loadbar').style.width='3%';
-try{if(!runner){if(!loading)loading=import('./world.js?v=night04').then(m=>m.create($('canvasbox'),p=>{$('loadbar').style.width=Math.round(p*100)+'%'},{btnState,tone,getAudio:()=>audio,clear,pause,finish})).catch(e=>{loading=null;throw e});runner=await loading}
+try{if(!runner){if(!loading)loading=import('./world.js?v=night05').then(m=>m.create($('canvasbox'),p=>{$('loadbar').style.width=Math.round(p*100)+'%'},{btnState,tone,getAudio:()=>audio,clear,pause,finish})).catch(e=>{loading=null;throw e});runner=await loading}
 if(my!==token)return;$('loadnote').textContent='Готовим выбранную машину…';await runner.prepare(index);if(my!==token)return;if(net.live){$('loadnote').textContent='Ждём остальных гонщиков…';ready();while(my===token&&!net.frame)await new Promise(r=>setTimeout(r,25));if(my!==token)return}
  $('loading').hidden=true;runner.start(index);if(document.hidden||matchMedia('(orientation:portrait)').matches)pause()}catch(e){if(my!==token)return;console.error(e);$('loadtitle').textContent='Не удалось открыть трассу';$('loadnote').textContent=e.message.includes('WebGL')?'Для игры нужен браузер с WebGL.':'Проверь соединение и попробуй ещё раз.'}}
 function blockControls(on){for(let el of document.querySelectorAll('#headbar,#map,#meters,.drive,#count,#toast')){el.inert=on;el.setAttribute('aria-hidden',String(on))}}
@@ -38,10 +39,10 @@ function finish(s){$('retry').textContent=net.live?'К комнатам':'Ещё
  car.textContent=specs[v.type].name;distance.textContent=Math.round(v.s).toLocaleString('ru-RU')+' м'
  row.append(who,car,distance);return row}))
  music.volume=.23;
-blockControls(true);clear();$('result').hidden=false;$('rpass').textContent=s.pass;$('rdist').textContent=(s.s/1000).toFixed(2).replace('.',',');$('rtop').textContent=Math.round(s.top*3.6);let best=s.pass;try{best=Math.max(best,+(localStorage.getItem('osaka-best')||0));localStorage.setItem('osaka-best',''+best)}catch{}$('best').textContent='Рекорд обгонов: '+best+' · Контакты: '+s.collisions;tone(540,.3,.05,'sine',810)}
+blockControls(true);clear();$('result').hidden=false;const bonus=s.s>=500?[240,140,80,40][place-1]:0,earned=points(s)+bonus;wallet.pt+=earned;const saved=save();balanceUI();$('rpass').textContent='+'+earned;$('rdist').textContent=(s.s/1000).toFixed(2).replace('.',',');$('rtop').textContent=Math.round(s.top*3.6);$('best').textContent='Нитро × '+s.pass+'  ·  Место +'+bonus+'  ·  '+(saved?'Баланс '+wallet.pt+' PT':'Сохранение недоступно');tone(540,.3,.05,'sine',810)}
 {document.body.classList.add('isPhone');let portrait=window.matchMedia('(orientation:portrait)');function orient(){const is=portrait.matches;$('rotate').hidden=!is;$('app').classList.toggle('vertical',is);for(const id of ['title','garage','lobby','track'])$(id).inert=is;if(is)pause()}orient();portrait.addEventListener?.('change',orient);window.addEventListener('resize',orient);joystick();screen('title');$('start').onclick=()=>{wakeAudio();started=true;playMusic();tone(340,.14,.04,'sine',580);garage()};$('gback').onclick=()=>screen('title');document.querySelectorAll('.garageNav button').forEach(b=>b.onclick=()=>selectCar(+b.dataset.i));$('go').onclick=go;$('retry').onclick=go;$('change').onclick=$('quit').onclick=$('loadback').onclick=garage;$('pause').onclick=pause;$('audioSwitch').onclick=()=>{wakeAudio();muted=!muted;runner?.audioMute(muted);$('audioSwitch').textContent=muted?'Эффекты выкл.':'Эффекты вкл.';$('audioSwitch').setAttribute('aria-pressed',String(!muted))};$('musicSwitch').onclick=()=>{musicOn=!musicOn;$('musicSwitch').textContent=musicOn?'Музыка вкл.':'Музыка выкл.';$('musicSwitch').setAttribute('aria-pressed',String(musicOn));if(!musicOn)music.pause()};$('photo').onclick=async()=>{const link=await runner?.photo();if(!link)return;const panel=$('photoPanel'),pic=$('racePhoto'),a=$('savePhoto');pic.src=link;a.href=link;panel.hidden=false;panel.focus()};$('closePhoto').onclick=()=>{$('photoPanel').hidden=true;$('photo').focus()};$('resume').onclick=()=>{wakeAudio();blockControls(false);clear();$('paused').hidden=true;runner.resume();playMusic()};for(let k of ['brake','gas'])driveButton(k);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();music.pause()}else playMusic()});window.addEventListener('blur',pause);window.addEventListener('pagehide',pause);document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});}
 
-import {net,join,leave,launch,ready,clean} from './network.js?v=night04'
+import {net,join,leave,launch,ready,clean} from './network.js?v=night05'
 function lobby(note=''){
  leave();token++;runner?.stop();clear();$('photoPanel').hidden=true;screen('lobby');$('registration').hidden=false;$('waiting').hidden=true
  $('formNote').textContent=note||'До 4 игроков · свободные места займут боты'
@@ -54,7 +55,7 @@ function register(online,code=''){
  try{localStorage.setItem('osaka-driver',name)}catch{}
  if(!online){leave();go();return}
  if(code&& !/^[A-Z0-9]{6}$/.test(code)){$('formNote').textContent='Нужно 6 символов из кода комнаты';return}
- $('registration').hidden=true;$('waiting').hidden=false;join(code,{name,type:index},btnState,go,lobby)
+ $('registration').hidden=true;$('waiting').hidden=false;join(code,{name,type:index,skin:wallet.cars[index]},btnState,go,lobby)
 }
 try{$('driver').value=clean(localStorage.getItem('osaka-driver'))}catch{}
 $('go').onclick=()=>lobby()
@@ -76,3 +77,41 @@ function keys(e){
  $('wheel').style.transform='rotate('+btnState.axis*90+'deg)';for(const k of ['gas','brake'])$(k).classList.toggle('on',btnState[k])
 }
 addEventListener('keydown',keys);addEventListener('keyup',keys)
+let zone=0,sample=0
+function balanceUI(){$('balance').textContent=wallet.pt+' PT'}
+balanceUI()
+const options=['Краска','Капот','Двери','Бампер']
+function renderShop(){
+ const set=wallet.cars[index],list=zone?prints:labels
+ $('zones').replaceChildren(...options.map((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.classList.toggle('lit',i===zone)
+ b.onclick=()=>{zone=i;sample=set[i];renderShop()};return b}))
+ $('samples').replaceChildren(...list.map((name,i)=>{
+ const b=document.createElement('button');b.setAttribute('aria-label',name);b.title=name;b.classList.toggle('lit',i===sample)
+ if(!i)b.textContent='×'
+ else if(zone){const c=document.createElement('canvas');c.width=c.height=256;anime(c.getContext('2d'),i);b.append(c)}
+ else b.style.background=colors[i]
+ b.onclick=()=>{sample=i;renderShop()};return b}))
+ const key=(zone?'art':'paint')+sample,price=!sample||wallet.owned.includes(key)?0:zone?85:160
+ const same=sample===set[zone],draft=set.slice();draft[zone]=sample
+ show?.preview(draft,zone)
+ $('itemName').textContent=list[sample]
+ const btn=$('buy')
+ btn.disabled=same||price>wallet.pt
+ btn.textContent=same?'Установлено':price?(price>wallet.pt?'Нужно ':'Купить за ')+price+' PT':'Применить'
+ $('tip').textContent='1 PT за 25 м  ·  12 за нитро  ·  премия на финише'
+ btn.onclick=()=>{
+ if(price>wallet.pt||same)return
+ wallet.pt-=price;if(price)wallet.owned.push(key)
+ set[zone]=sample;const ok=save();tone(740);balanceUI();renderShop()
+ if(!ok)$('tip').textContent='Сохранение недоступно'
+ }
+}
+$('shopOpen').onclick=()=>{
+ if(!$('tuner').hidden)return $('shopClose').click()
+ $('tuner').hidden=false;$('garage').classList.add('editing');zone=0;sample=wallet.cars[index][0];renderShop()
+ showLoad?.then(()=>{if(!$('tuner').hidden)renderShop()})
+}
+$('shopClose').onclick=()=>{
+ $('tuner').hidden=true;$('garage').classList.remove('editing');show?.preview(wallet.cars[index],-1)
+}

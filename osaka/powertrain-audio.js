@@ -63,7 +63,7 @@ export function createPowertrain(getAudio,opts={}){
  function step(st,input={},when){
   const c=getAudio?.();if(!c)return;if(!pcm||!nodes){if(!loading&&!fail)void prime();return}
   if(c.state!=='running'&&!c.startRendering)return;const t=when??c.currentTime;
-  if(lastState!==st){lastState=st;lastId=0;lastHit=-10;lastGear=st.gear;lastRubber=lastRough=0}
+  if(!lastState){lastState=st;lastId=0;lastHit=-10;lastGear=st.gear;lastRubber=lastRough=0}
   if(!gateOpen){tt(nodes.gate.gain,muted?.00001:1,t,.018);gateOpen=true}
   const pr=PERF[st.index]||PERF[0],r=clamp((st.rpm-pr.idle)/(pr.red-pr.idle)),load=st.load??(input.gas?1:0),m=st.v;
   // The note follows actual RPM, not road speed. Adjacent recordings overlap at part-throttle, and upshifts drop dynamically.

@@ -1,6 +1,6 @@
-import {carContact,fresh,tick,rivals,lanes} from './sim.js?v=night04'
+import {carContact,fresh,tick,rivals,lanes} from './sim.js?v=night05'
 export const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,12)
-export const profile=p=>({name:clean(p?.name),type:[0,1,2].includes(p?.type)?p.type:0})
+export const profile=p=>({skin:Array.from({length:4},(_,i)=>Math.max(0,Math.min(i?3:6,Number(p?.skin?.[i])|0))),name:clean(p?.name),type:[0,1,2].includes(p?.type)?p.type:0})
 const input=p=>({gas:!!p?.gas,brake:!!p?.brake,axis:Math.max(-1,Math.min(1,Number(p?.axis)||0))})
 export class RaceRoom{
  constructor(onEmpty=()=>{}){this.members=[];this.phase='lobby';this.onEmpty=onEmpty}
@@ -54,7 +54,7 @@ export class RaceRoom{
   }
   this.members.forEach(m=>{
    if(m.gone)return
-   const others=this.members.filter(v=>v!==m).map((p,i)=>({rival:i+1,human:true,name:p.name,type:p.type,s:p.st.s,x:p.st.x,v:p.st.v}))
+   const others=this.members.filter(v=>v!==m).map((p,i)=>({rival:i+1,human:true,skin:p.skin,damage:p.st.damage,name:p.name,type:p.type,s:p.st.s,x:p.st.x,v:p.st.v}))
    const road=master.traffic.map(({rival,name,type,s,x,v})=>({rival,name,type,s,x,v}))
    const st={...m.st,traffic:[...others,...road],events:m.st.events.slice(-4)}
    m.send({k:'frame',time,st})

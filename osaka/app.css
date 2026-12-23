@@ -241,3 +241,17 @@ body,body *{font-family:Man,Arial,sans-serif!important;font-weight:680}
 @media(min-width:1300px){#app .modelplate{left:6.3vw}#app .titleplate{left:7vw}}
 @media(max-height:380px){#app #lobby article{gap:6px;padding-block:14px}}
 @media(max-height:300px){#app #lobby article{gap:4px;padding-block:10px}#app #lobby h2{display:none}}
+#garage.editing :is(.chooser,.modelplate,.radio,#gback){display:none!important}
+#garage #shopOpen,#tuner button{pointer-events:auto;cursor:pointer;color:#f8f1db;background:linear-gradient(#383847,#14131b);border:1px solid #726875;box-shadow:0 3px 0 #06060c,inset 0 1px #fff3;border-radius:4px;font:bold clamp(11px,2.7vh,16px) Arial;padding:.65em .85em;text-transform:uppercase}
+#garage #shopOpen{display:block;margin-left:auto;position:relative;z-index:6}
+#balance{color:#6effdc}
+#tuner{position:absolute;top:17%;left:4%;z-index:8;width:min(38vw,420px);padding:clamp(10px,2.8vh,24px);background:repeating-linear-gradient(120deg,#fff1 0 1px,transparent 1px 4px),linear-gradient(153deg,#322c3e,#0c0d18 65%);border:2px ridge #8c8993;border-radius:10px;box-shadow:0 10px 24px #050516bb;pointer-events:auto;color:#ffefdb;max-height:80%;overflow:auto;touch-action:pan-y;font:bold clamp(12px,3vh,18px) Arial}
+.tuneHead,#zones,#samples{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2.5vh}
+#zones button{font-size:clamp(9px,1.48vw,14px);padding:1.5vh .25em;flex:1}
+#samples button{flex:1;height:clamp(32px,9vh,76px);padding:0;font-size:26px}
+#samples canvas{height:100%;width:100%;object-fit:contain}
+#tuner .lit{outline:2px solid #67ffed;outline-offset:1px;color:#65ffed}
+#tuner #buy{margin:2vh 0;width:100%;background:linear-gradient(#f9505c,#991a38);border-color:#fa8a89}
+#tuner #buy:disabled{background:#302934;color:#e1c9cf;border-color:#675060}
+#tip{display:block;font:normal clamp(10px,2.5vh,14px) Arial;color:#d1c4cb}
+#condition{position:absolute;top:29%;z-index:4;right:3vw;font:900 clamp(10px,2.3vh,16px) monospace;white-space:pre;background:#070819bd;padding:.3em .6em;border-right:3px solid #ff3461}

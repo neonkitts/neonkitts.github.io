@@ -10,14 +10,14 @@ export function bend(s){return -(30/12100*Math.sin(s/110)+59/61009*Math.sin(s/24
 export const districts=['Наканосима','Китахама','Сакура-номия'];
 export function sector(s){return Math.floor(s/720)%3}
 export const rivals=[
- {name:'РИН',type:1,top:44,acc:9.6,color:'#ffc448',lane:2,grid:6},
- {name:'КАЙ',type:0,top:39,acc:10.4,color:'#43ffe6',lane:0,grid:2},
- {name:'ЮНА',type:2,top:34,acc:8.5,color:'#ff66bd',lane:3,grid:4}
+ {name:'РИН',type:1,top:56,acc:9.6,color:'#ffc448',lane:2,grid:6},
+ {name:'КАЙ',type:0,top:52,acc:10.4,color:'#43ffe6',lane:0,grid:2},
+ {name:'ЮНА',type:2,top:48,acc:8.5,color:'#ff66bd',lane:3,grid:4}
 ]
 export function order(st){return [{name:st.driver||'ТЫ',s:st.s,type:st.index,player:true},...st.traffic.filter(c=>c.rival)].sort((a,b)=>b.s-a.s)}
 function raceLine(c,st,dt){
  const i=c.rival-1,profile=rivals[i]
- c.cruise=profile.top+Math.sin(st.elapsed*.57+i*4)*2.6
+ c.cruise=profile.top+clamp((st.s-c.s)*.035,-3,6)+Math.sin(st.elapsed*.57+i*4)*2.6
  c.think-=dt
  if(c.think<=0){
   c.think=.15+.045*i
@@ -31,7 +31,7 @@ function raceLine(c,st,dt){
      if(gap>0)free=Math.min(free,gap+.9*(v.v-c.v))
     }
    }
-   return free-(l===c.lane?0:13+i*4)
+   return free+(lanes[l]===gateX(st.nextGate)&&Math.abs(90+st.nextGate*215-c.s)<85?24:0)-(l===c.lane?0:13+i*4)
   }
   if(Math.abs(c.x-lanes[c.lane])<.2){
    const best=[c.lane,c.lane+1,c.lane-1].filter(l=>l>=0&&l<4).sort((a,b)=>score(b)-score(a))[0]
@@ -42,14 +42,22 @@ function raceLine(c,st,dt){
  if(!st.traffic.some(v=>v!==c&&Math.abs(c.s-v.s)<5.3&&Math.abs(c.x+step-v.x)<2.32&&step*(v.x-c.x)>0)&&!(Math.abs(st.s-c.s)<5.5&&Math.abs(c.x+step-st.x)<2.44&&step*(st.x-c.x)>0))c.x+=step
 }
 
-export function fresh(index=0){return {index,gear:1,rpm:[950,1180,810][index],shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3})),...Array.from({length:10},(_,i)=>({s:32+i*37+i%3*4,x:lanes[[2,0,3,1,0,2,1,3,2,0][i]],v:11+[4,7,1,11,5,8,6,9,3,0][i],type:[3,0,3,2,3,1,3,2,3,0][i],pass:false,dirty:false}))]}}
+export function fresh(index=0){return {index,damage:[0,0,0,0],wear:0,boost:0,nextGate:0,gear:1,rpm:[950,1180,810][index],shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3}))]}}
+export const gateX=i=>lanes[[1,2,3,2,0,1,3,0][i%8]]
+export function points(st){return Math.floor(st.s/25)+st.pass*12}
 const spring=(x,target,hz,dt)=>x+(target-x)*(1-Math.exp(-dt*hz));
 const unit=x=>clamp(x,0,1);
 const driveModels=[
  {idle:950,red:7280,steps:[.19,.342,.505,.677,.839,1.01],wheels:1,loss:.92},
  {idle:1180,red:8240,steps:[.203,.351,.516,.675,.833,1.01],wheels:.91,loss:1.17},
  {idle:810,red:6880,steps:[.182,.326,.493,.674,.831,1.01],wheels:1.04,loss:.83}];
-function emit(st,kind,level,side,opts={}){st.events.push({id:++st.seq,kind,t:st.elapsed,level:unit(level),side:clamp(side,-1,1),...opts});if(st.events.length>28)st.events.shift()}
+function emit(st,kind,level,side,opts={}){
+ if(kind==='impact'){
+  const j=opts.panel==='front'?0:opts.panel==='tail'?1:side<0?2:3
+  st.damage[j]=unit(st.damage[j]+.64*level**1.6)
+  st.wear=unit(st.wear+level**1.7*.32);st.impactFlash=level
+ }
+ st.events.push({id:++st.seq,kind,t:st.elapsed,level:unit(level),side:clamp(side,-1,1),...opts});if(st.events.length>28)st.events.shift()}
 function transmission(st,input,spec,h){const tune=driveModels[st.index],rv=st.v/spec.vmax,g0=st.gear;st.shift=Math.max(0,st.shift-h);
  const targetFor=g=>tune.idle+(tune.red-tune.idle)*unit(rv/tune.steps[g-1]);
  if(st.shift<=0){if(g0<6&&rv>tune.steps[g0-1]*(input.gas?.94:.84))st.gear++;
@@ -66,16 +74,19 @@ export function tick(st,input,dt){if(dt<=0||st.elapsed>=180)return;
  const steer=Number.isFinite(input.axis)?clamp(input.axis,-1,1):+(!!input.right)-+(!!input.left);
  st.drive=spring(st.drive,input.gas?1:0,input.gas?10:8,dt);
  st.steer=spring(st.steer,steer,input.axis===0?7:8.5,dt);
- const shoulder=unit((Math.abs(st.x)+heroWidths[st.index]*.5-8.17)/1.05);
+ const shoulder=unit((Math.abs(st.x)+heroWidths[st.index]*.5-7.66)/.83);
  st.rough=spring(st.rough,shoulder,10,dt);if(!st.roughWas&&shoulder>.3&&st.curbCool<=0&&st.v>3){emit(st,'curb',.12+Math.min(.65,.025*Math.abs(st.vx+st.slideV)+.009*st.v),Math.sign(st.x));st.curbCool=.7}
  if(shoulder>.3)st.roughWas=true;else if(shoulder<.12)st.roughWas=false;
- const bridgeOffset=((st.s-98)%2160+2160)%2160,bridge=bridgeOffset<113;st.edgeLimit=bridge?8.27:9.13;
+ const angle=Math.abs(st.bodyYaw)
+ st.edgeLimit=8.45-.5*(heroWidths[st.index]*Math.cos(angle)+heroLengths[st.index]*Math.sin(angle))
+ st.boost=Math.max(0,st.boost-dt)
+ const limit=spec.vmax*(1-.14*st.wear)+(st.boost>0?14:0)
  st.gripLoss=Math.max(0,st.gripLoss-dt*(.65+(Math.sign(steer)===-Math.sign(st.slideV)?Math.abs(steer)*.60:0)));
- let throttle=spec.acc*(1-.72*(st.v/spec.vmax)**1.67)*st.drive*(st.shift>0?.53:1)*(1-.23*st.gripLoss-.32*st.rough);
+ let throttle=(spec.acc*(1-.22*st.wear)+(st.boost>0?12:0))*(1-.72*(st.v/limit)**1.67)*st.drive*(st.shift>0?.53:1)*(1-.23*st.gripLoss-.32*st.rough);
  const resistance=.67+.00039*st.v**2+st.rough*(1.1+st.v*.081)+st.gripLoss*(1.9+.036*st.v)+(input.brake?16.2*(1-.34*st.rough-.17*st.gripLoss):0);
- st.v=clamp(st.v+(throttle-resistance)*dt,0,spec.vmax);
- const curve=bend(st.s)*st.v*st.v*.125,wanted=st.steer*spec.grip*(2.55+Math.min(7.35,st.v*.215))*unit(st.v*.4);
- const mu=(12.4*tune.wheels)*(1-.56*st.gripLoss-.37*st.rough)*(input.brake?.81:1),need=(wanted-st.vx)*4.65-curve;
+ st.v=clamp(st.v+(throttle-resistance)*dt,0,Math.max(limit,st.v-7*dt));
+ const curve=bend(st.s)*st.v*st.v*.55,wanted=(st.steer+.035*(st.damage[3]-st.damage[2]))*spec.grip*(2.55+Math.min(7.35,st.v*.215))*unit(st.v*.4);
+ const mu=(12.4*tune.wheels*(1-.21*st.wear))*(1-.56*st.gripLoss-.37*st.rough)*(input.brake?.81:1),need=(wanted-st.vx)*4.65-curve;
  st.vx+=clamp(need,-mu,mu)*dt;
  // Chassis heading and travel direction are independent. A collision stores real lateral momentum.
  const counter=steer*st.slideV<-.06?Math.abs(steer):0;
@@ -88,12 +99,12 @@ export function tick(st,input,dt){if(dt<=0||st.elapsed>=180)return;
  st.slip=spring(st.slip,slipEnergy,slipEnergy>st.slip?15:3.9,dt);st.x+=dt*(st.vx+st.slideV);
  const over=Math.abs(st.x)-st.edgeLimit+.35;if(over>0){const sign=Math.sign(st.x);st.vx-=sign*Math.min(17,over*22)*dt;if(st.slideV*sign>0)st.slideV*=Math.exp(-dt*over*7)}
  if(Math.abs(st.x)>st.edgeLimit){const side=Math.sign(st.x);const inward=(st.vx+st.slideV)*side
- if(inward>1.6&&st.v>2&&st.elapsed>(st.nextWall||0)){
+ if((inward>1.3||inward>.05&&st.v>18)&&st.v>2&&st.elapsed>(st.nextWall||0)){
  const strength=unit(inward*.075+st.v*.006);st.nextWall=st.elapsed+.47
  st.impact=strength;st.hit=.65;st.impactSide=side;st.collisions++;st.gripLoss=Math.max(st.gripLoss,strength*.76)
  st.slideV=-side*inward*.46;st.yawRate=-side*strength*2.38;st.v*=1-strength*.29
  st.notice=.76;st.noticeText='Ограждение';emit(st,'impact',strength,side,{panel:'flank',wall:true})}
- st.x=side*st.edgeLimit;if(st.vx*side>0)st.vx=0;if(st.slideV*side>0)st.slideV*=-.19;st.v=Math.max(0,st.v-5.7*dt)}
+ st.x=side*st.edgeLimit;if(st.vx*side>0)st.vx=0;if(st.slideV*side>0)st.slideV*=-.19;st.v=Math.max(0,st.v-12*dt)}
  st.s+=st.v*dt;st.top=Math.max(st.top,st.v);transmission(st,input,spec,dt);
  const yaw=Math.abs(st.bodyYaw),pW=heroWidths[st.index]*.5*Math.cos(yaw)+heroLengths[st.index]*.5*Math.sin(yaw),pL=heroLengths[st.index]*.5*Math.cos(yaw)+heroWidths[st.index]*.5*Math.sin(yaw);
 for(const car of st.traffic){car.prevS=car.s;if(car.rival)raceLine(car,st,dt);car.cruise??=car.v}
@@ -142,8 +153,10 @@ const row=st.traffic.slice().sort((a,b)=>b.s-a.s);
 for(let pass=0;pass<3;pass++){for(let i=1;i<row.length;i++){let follower=row[i];for(let j=0;j<i;j++){const lead=row[j],dw=(trafficWidths[follower.type]+trafficWidths[lead.type])*.5+.13;
  if(Math.abs(lead.x-follower.x)>=dw)continue;const dist=(trafficLengths[lead.type]+trafficLengths[follower.type])*.5+.12;if(lead.s-follower.s<dist){follower.s=lead.s-dist-.01;follower.v=Math.min(follower.v,lead.v)}
  }}for(const car of row)resolve(car)}
-for(const car of st.traffic){const gap=car.s-st.s,before=car.prevS-old;if(!car.rival&&!car.pass&&gap< -4.2&&before> -5.8){car.pass=true;if(!car.dirty){st.pass++;st.noticeText='Чистый обгон  +1';st.notice=1.2}}
-if(!car.rival&&(gap< -32 || gap>490)){st.spawn++;car.touching=false;car.s=st.s+(gap<0?330+((st.spawn*23)%65):-(21+st.spawn%9));if(gap>490){car.pass=true;car.dirty=true}else{car.pass=false;car.dirty=false}car.x=lanes[(st.spawn*7+st.spawn%3)%4];car.v=car.cruise=12+(st.spawn*11)%15}}
+if(st.s>=90+215*st.nextGate){
+ if(Math.abs(st.x-gateX(st.nextGate))<1.92){st.pass++;st.boost=2.5;st.noticeText='НИТРО   +12 PT';st.notice=1.25}
+ st.nextGate++
+}
 }
 export function carContact(a,b,dt){
  const dx=b.x-a.x,ds=b.s-a.s

@@ -39,7 +39,7 @@ export function join(code,player,controls,go,onFail){
 export function launch(){send?.({k:'start'})}
 export function ready(){send?.({k:'ready'})}
 
-import {RaceRoom} from './race-room.js?v=night05'
+import {RaceRoom} from './race-room.js?v=night06'
 function channel(hostCode){
  if(endpoint)return new WebSocket(endpoint)
  const emitter={},id=hostCode||Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')

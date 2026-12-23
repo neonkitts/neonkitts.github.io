@@ -1,15 +1,17 @@
-import {district} from './night-district.js?v=night05'
-import {net} from './network.js?v=night05';
-import {bindShell,customize,wallet} from './livery.js?v=night05'
-import {gateX,points,rivals,order} from './sim.js?v=night05';
+import {buildCar,rememberBody,fit} from './customs.js?v=night06'
+import {heights as carH,heroWidths as carW,heroLengths as carL} from './sim.js?v=night06'
+import {district} from './night-district.js?v=night06'
+import {net} from './network.js?v=night06';
+import {bindShell,customize,wallet} from './livery.js?v=night06'
+import {gateX,points,rivals,order} from './sim.js?v=night06';
 import {prepareVehicleFinish} from './vehicle-finish.js';
 import * as T from './assets/three.js';
 import {installFilm} from './film.js';
-import {createPowertrain} from './powertrain-audio.js?v=night05';
+import {createPowertrain} from './powertrain-audio.js?v=night06';
 import {loadDistrictKit} from './district-kit.js';
 import {districtConfig,lodTrees,photoSpecs} from './district-config.js';
 import {GLTFLoader} from './assets/loader.js';
-import {heroLengths,heroWidths,trafficLengths,trafficWidths,specs,clamp,fresh,tick,sector,districts,center,slope,bend} from './sim.js?v=night05';
+import {heroLengths,heroWidths,trafficLengths,trafficWidths,specs,clamp,fresh,tick,sector,districts,center,slope,bend} from './sim.js?v=night06';
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI;
 const R=(n)=>{let v=Math.sin(n*127.13+83.41)*41214.49;return v-Math.floor(v)};
 function tex(canvas){const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t}
@@ -77,7 +79,7 @@ function osakaKeep(q){let off=58,ang=PI*.07;prop(castlePlinth,q,off,2.8,12,7.3,1
 const choiceGroup=new T.Group();scene.add(choiceGroup);const holdWheel=[],playable=[],heroPending=[];
 function addRearSignature(group,kind){if(kind!==1)return;group.updateMatrixWorld(true);const ri=new T.Raycaster();const normal=new T.Vector3(0,0,-1),origin=new T.Vector3();function at(x,y){origin.set(x,y,4);ri.set(origin,normal);const hit=ri.intersectObjects(group.children,true).find(h=>h.distance>1);return hit?(4-hit.distance+.017):2.24}
 const lens=new T.MeshPhysicalMaterial({color:0x750e17,emissive:0xeb141b,emissiveIntensity:.71,roughness:.24,metalness:.2,clearcoat:.55});const gasket=mat(0x251e22,{roughness:.49});const lamps=[];for(let side of [-1,1]){let pts=[];for(let i=0;i<=12;i++){const x=side*(.22+i*.045),y=.625+Math.pow(i/12,1.55)*.095;pts.push(new T.Vector3(x,y,at(x,y)))}const curve=new T.CatmullRomCurve3(pts);let housing=new T.Mesh(new T.TubeGeometry(curve,15,.026,5,false),gasket);let light=new T.Mesh(new T.TubeGeometry(curve,15,.016,5,false),lens);light.position.z=.021;lamps.push(housing,light)}const map=drawing(256,108,(c,w,h)=>{c.fillStyle='#d9dccd';c.fillRect(0,0,w,h);c.strokeStyle='#4e5850';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);c.textAlign='center';c.fillStyle='#2d453b';c.font='bold 23px sans-serif';c.fillText('大阪  ３３０',128,32);c.font='bold 51px sans-serif';c.fillText('な 07-19',128,86)});const z=at(0,.405),back=new T.Mesh(new T.BoxGeometry(.47,.202,.024),gasket),plate=new T.Mesh(new T.PlaneGeometry(.43,.18),mat(0xffffff,{map,roughness:.54}));back.position.set(0,.405,z+.012);plate.position.set(0,.405,z+.027);lamps.push(plate,back);group.add(...lamps)}
-async function getPlayable(kind){if(playable[kind])return playable[kind];if(heroPending[kind])return heroPending[kind];return heroPending[kind]=(async()=>{const group=new T.Group(),res=await ld.loadAsync('assets/'+['kaze','akari','rei'][kind]+'-hero.glb'),hero=res.scene;bindShell(hero);const art=new T.Group();art.rotation.y=PI;art.add(hero);group.add(art);let bb=new T.Box3().setFromObject(hero),sz=bb.getSize(new T.Vector3()),mid=bb.getCenter(new T.Vector3());const h=[1.27,1.21,1.32][kind],ll=heroLengths[kind],ww=heroWidths[kind];art.scale.set(ww/sz.x,h/sz.y,ll/sz.z);art.position.set(mid.x*art.scale.x,-bb.min.y*art.scale.y,mid.z*art.scale.z);let wheels=[];hero.traverse(m=>{if(m.name.startsWith('Wheel_')&&!m.parent?.name.startsWith('Wheel_'))wheels.push({m,base:m.quaternion.clone()});if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.material)m.material.envMapIntensity=.84}});group.userData.finish=prepareVehicleFinish(hero);holdWheel[kind]=wheels;addRearSignature(group,kind);customRear(group,kind);customize(group,wallet.cars[kind]);group.visible=false;choiceGroup.add(group);playable[kind]=group;return group})().catch(e=>{heroPending[kind]=null;throw e})}
+async function getPlayable(kind){if(playable[kind])return playable[kind];if(heroPending[kind])return heroPending[kind];return heroPending[kind]=(async()=>{const group=new T.Group(),res=kind>=3?{scene:buildCar(kind)}:await ld.loadAsync('assets/'+['kaze','akari','rei'][kind]+'-hero.glb'),hero=res.scene;bindShell(hero);const art=new T.Group();art.rotation.y=PI;art.add(hero);group.add(art);let bb=new T.Box3().setFromObject(hero),sz=bb.getSize(new T.Vector3()),mid=bb.getCenter(new T.Vector3());rememberBody(hero,kind,bb);const h=carH[kind],ll=heroLengths[kind],ww=heroWidths[kind];art.scale.set(ww/sz.x,h/sz.y,ll/sz.z);art.position.set(mid.x*art.scale.x,-bb.min.y*art.scale.y,mid.z*art.scale.z);let wheels=[];hero.traverse(m=>{if(m.name.startsWith('Wheel_')&&!m.parent?.name.startsWith('Wheel_'))wheels.push({m,base:m.quaternion.clone()});if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.material)m.material.envMapIntensity=.84}});group.userData.finish=prepareVehicleFinish(hero);holdWheel[kind]=wheels;if(kind<3){addRearSignature(group,kind);customRear(group,kind)}else hero.traverse(o=>{if(o.material?.name==='LED_Red')group.userData.stopLamp=o.material});customize(group,wallet.cars[kind]);group.visible=false;choiceGroup.add(group);playable[kind]=group;return group})().catch(e=>{heroPending[kind]=null;throw e})}
 const spin=new T.Quaternion(),steered=new T.Quaternion(),steerAxis=new T.Vector3(0,1,0),ax=new T.Vector3(1,0,0),streetLamp=new T.PointLight(0xff67ac,160,28,2);const practicalLights=[streetLamp,new T.PointLight(0x6affff,165,28,2),new T.PointLight(0xff85aa,170,28,2)];scene.add(...practicalLights);let state=fresh(0),mode='idle',clock=0,raf=0,last=0,carry=0,origin=NaN,camX=null,pixelScale=soft?.67:lowGPU?.86:1,budget=0,frameNum=0;const snd=createPowertrain(hooks.getAudio);const routeNames=['01 · 大阪市','02 · 北浜駅','03 · 桜ノ宮'];const map=$('minimap').getContext('2d');
 function chainAt(s){return ((s-98)%2160+2160)%2160}
 function isBridge(s){return chainAt(s)<113}
@@ -190,10 +192,10 @@ function skyGroup(q,side,n,quay){
 }
 const roadFleet=new Map()
 async function prepareFleet(index){
- await Promise.all([index,(index+1)%3,(index+2)%3].map(getPlayable))
+ await Promise.all([...new Set([index,0,1,2,...net.players.map(p=>p.type)])].map(getPlayable))
 }
 function showCar(tr,dist,dt){
- if(tr.type===3||dist>(tr.rival?105:lowGPU?28:46))return false
+ if(dist>(tr.rival?105:lowGPU?28:46))return false
  const id=tr.rival?'r'+tr.rival+'-'+tr.type:'t'+state.traffic.indexOf(tr)+'-'+tr.type
  let fleet=roadFleet.get(id)
  if(!fleet){
@@ -212,7 +214,7 @@ function showCar(tr,dist,dt){
    o.material=Array.isArray(o.material)?o.material.map(style):style(o.material)
   })
   obj.scale.set(trafficWidths[tr.type]/heroWidths[tr.type],1,trafficLengths[tr.type]/heroLengths[tr.type])
-  customize(obj,tr.skin,tr.human?null:tone);scene.add(obj);fleet={obj,wheels,tail};roadFleet.set(id,fleet)
+  fit(obj,tr.skin||[]);customize(obj,tr.skin,tr.human?null:tone);scene.add(obj);fleet={obj,wheels,tail};roadFleet.set(id,fleet)
  }
  const {obj,wheels,tail}=fleet,[xx,zz,a]=frame(tr.s,tr.x)
  if(tr.damage)obj._hit.fromArray(tr.damage);obj.visible=true;obj.position.set(xx,grade(tr.s,tr.x)+.04,zz)
@@ -407,7 +409,7 @@ if(net.live&&net.frame){
  }else if(mode==='count'){clock-=elapsed;let n=clock>0?''+Math.ceil(clock):'ПОЕХАЛИ';if(n!==previousNum){previousNum=n;hooks.tone(clock>0?430:740,.15,.05,'sine')}$('count').textContent=n;if(clock<=0){mode='run';clock=.52}}
 else{let rem=Math.min(elapsed,Math.max(0,180-state.elapsed));while(rem>1e-8){let d=Math.min(1/45,rem);tick(state,hooks.btnState,d);rem-=d}clock-=elapsed;if(clock<0)$('count').hidden=true;if(state.elapsed>=180-1e-6){state.elapsed=180;draw(0);hud();mode='result';snd.quiet();hooks.finish(state);return}}
 draw(elapsed*1000);raf=requestAnimationFrame(loop)}
-return {audioMute(v){snd.mute(v)},audioStatus:snd.status,audioCapture:snd.record,audioMarkers:snd.markers,prepare:prepareFleet,photo(){renderer.render(scene,cam);return renderer.domElement.toDataURL('image/jpeg',.94)},start(index){customize(playable[index],wallet.cars[index]);for(const {obj} of roadFleet.values()){scene.remove(obj);obj._vinyl.dispose();obj.traverse(o=>{if(o._paint)o.material.dispose()})}roadFleet.clear();cancelAnimationFrame(raf);debris.length=0;seenCrash=0;snd.reset();snd.prime();lastMark=null;markList.length=wisps.length=0;cityS=-1e6;state=net.live?net.frame.st:fresh(index);state.driver=net.name;
+return {audioMute(v){snd.mute(v)},audioStatus:snd.status,audioCapture:snd.record,audioMarkers:snd.markers,prepare:prepareFleet,photo(){renderer.render(scene,cam);return renderer.domElement.toDataURL('image/jpeg',.94)},start(index){fit(playable[index],wallet.cars[index]);customize(playable[index],wallet.cars[index]);for(const {obj} of roadFleet.values()){scene.remove(obj);obj._vinyl.dispose();obj.traverse(o=>{if(o._paint)o.material.dispose()})}roadFleet.clear();cancelAnimationFrame(raf);debris.length=0;seenCrash=0;snd.reset();snd.prime();lastMark=null;markList.length=wisps.length=0;cityS=-1e6;state=net.live?net.frame.st:fresh(index);state.driver=net.name;
  for(const c of state.traffic.filter(t=>t.rival)){const mat=tags[c.rival-1].m.material;mat.map.dispose();mat.map=makeTag({name:c.name,color:rivals[c.rival-1].color});mat.needsUpdate=true}
 playable.forEach((p,i)=>p.visible=i===index);mode='count';clock=3;origin=NaN;camX=null;last=0;previousNum='';$('count').hidden=false;draw(16);raf=requestAnimationFrame(loop)},pause(){if(mode!=='run'&&mode!=='count')return false;prior=mode;mode='paused';snd.quiet();cancelAnimationFrame(raf);return true},resume(){if(mode!=='paused')return;snd.prime();mode=prior||'run';last=0;raf=requestAnimationFrame(loop)},stop(){mode='idle';snd.quiet();hooks.clear();cancelAnimationFrame(raf)}}}
 

@@ -2,7 +2,18 @@ export const specs=[
 {id:'jdm-tuner-sports-car',name:'KAZE R32',tag:'01 · ТУРБО / AWD',description:'Цепкий полный привод · 214 км/ч',vmax:59.45,acc:10.6,grip:1.22},
 {id:'orange-sports-car',name:'AKARI 7R',tag:'02 · ТРЕК / RWD',description:'Лёгкий задний привод · 237 км/ч',vmax:65.83,acc:11.9,grip:.99},
 {id:'silver-sports-car',name:'REI GT',tag:'03 · ГРАН-ТУРИЗМО / GT',description:'Стабильный гран-турер · 226 км/ч',vmax:62.78,acc:11.1,grip:1.10}];
+const additions=[
+ ['HACHI 86','Лифтбек · RWD',61,11.7,1.29,390,4.21,1.79,1.34,1020,1],
+ ['MOMO K','Кей-родстер · RWD',57,13.1,1.42,470,3.41,1.6,1.15,820,1],
+ ['KIRI S15','Дрифт-купе · RWD',68,12.2,1.07,620,4.46,1.92,1.27,1280,1],
+ ['RAID IV','Ралли · AWD',66,13.6,1.34,790,4.36,1.94,1.43,1390,0],
+ ['YORU VIP','Седан · V8',70,11.8,1.17,910,4.95,2,1.41,1790,2],
+ ['ZANKŌ Z','Фастбэк · Турбо',73,12.9,1.14,1150,4.49,1.91,1.23,1240,1]]
+for(const [name,tag,vmax,acc,grip,price,length,width,height,mass,drive] of additions)specs.push({name,tag,vmax,acc,grip,price,length,width,height,mass,drive})
 export const heroLengths=[4.34,4.57,4.79],heroWidths=[2,2.03,2.08],trafficLengths=[4.6,4.6,4.6,3.35],trafficWidths=[1.96,2.05,1.94,1.7];
+export const heights=[1.27,1.21,1.32]
+for(const c of specs.slice(3)){heroLengths.push(c.length);heroWidths.push(c.width);heights.push(c.height)}
+trafficWidths.splice(0,4,...heroWidths);trafficLengths.splice(0,4,...heroLengths)
 export const lanes=[-5.85,-1.95,1.95,5.85],clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 export function center(s){return 30*Math.sin(s/110)+59*Math.sin(s/247+.7)+17*Math.sin(s/75-1)}
 export function slope(s){return 30/110*Math.cos(s/110)+59/247*Math.cos(s/247+.7)+17/75*Math.cos(s/75-1)}
@@ -42,7 +53,7 @@ function raceLine(c,st,dt){
  if(!st.traffic.some(v=>v!==c&&Math.abs(c.s-v.s)<5.3&&Math.abs(c.x+step-v.x)<2.32&&step*(v.x-c.x)>0)&&!(Math.abs(st.s-c.s)<5.5&&Math.abs(c.x+step-st.x)<2.44&&step*(st.x-c.x)>0))c.x+=step
 }
 
-export function fresh(index=0){return {index,damage:[0,0,0,0],wear:0,boost:0,nextGate:0,gear:1,rpm:[950,1180,810][index],shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3}))]}}
+export function fresh(index=0){return {index,damage:[0,0,0,0],wear:0,boost:0,nextGate:0,gear:1,rpm:driveModels[index].idle,shift:0,load:0,drive:0,slip:0,rough:0,gripLoss:0,bodyYaw:0,yawRate:0,slideV:0,impact:0,impactSide:0,impactFlash:0,curbCool:0,roughWas:false,events:[],seq:0,edgeLimit:9.13,v:0,s:0,x:-1.95,vx:0,steer:0,elapsed:0,top:0,pass:0,collisions:0,hit:0,notice:0,noticeText:'',spawn:0,traffic:[...rivals.map((d,i)=>({rival:i+1,name:d.name,v:0,s:d.grid,lane:d.lane,x:lanes[d.lane],type:d.type,pass:true,think:.3}))]}}
 export const gateX=i=>lanes[[1,2,3,2,0,1,3,0][i%8]]
 export function points(st){return Math.floor(st.s/25)+st.pass*12}
 const spring=(x,target,hz,dt)=>x+(target-x)*(1-Math.exp(-dt*hz));
@@ -51,6 +62,7 @@ const driveModels=[
  {idle:950,red:7280,steps:[.19,.342,.505,.677,.839,1.01],wheels:1,loss:.92},
  {idle:1180,red:8240,steps:[.203,.351,.516,.675,.833,1.01],wheels:.91,loss:1.17},
  {idle:810,red:6880,steps:[.182,.326,.493,.674,.831,1.01],wheels:1.04,loss:.83}];
+for(const c of specs.slice(3))driveModels.push(driveModels[c.drive])
 function emit(st,kind,level,side,opts={}){
  if(kind==='impact'){
   const j=opts.panel==='front'?0:opts.panel==='tail'?1:side<0?2:3
@@ -164,7 +176,7 @@ export function carContact(a,b,dt){
  const [aw,al]=half(a),[bw,bl]=half(b)
  const overlapX=aw+bw+.025-Math.abs(dx),overlapS=al+bl+.035-Math.abs(ds)
  if(overlapX<=0||overlapS<=0)return
- const side=overlapX<overlapS,sign=Math.sign((side?dx:ds)||1),mass=[1480,1260,1690],wa=mass[b.index]/(mass[a.index]+mass[b.index]),wb=1-wa
+ const side=overlapX<overlapS,sign=Math.sign((side?dx:ds)||1),mass=[1480,1260,1690,...specs.slice(3).map(c=>c.mass)],wa=mass[b.index]/(mass[a.index]+mass[b.index]),wb=1-wa
  const closing=Math.max(0,sign*(side?a.vx+a.slideV-b.vx-b.slideV:a.v-b.v))
  const impulse=closing*(side?1.29:1.13)
  if(side){

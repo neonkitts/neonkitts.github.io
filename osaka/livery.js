@@ -4,7 +4,8 @@ export const labels=['Заводская','Кармин','Нефрит','Уль�
 export const prints=['Без винила','Кицунэ','Нэко','Они']
 const key='osaka-custom-1'
 export let wallet={pt:0,owned:[],cars:Array.from({length:3},()=>[0,0,0,0])}
-try{const v=JSON.parse(localStorage.getItem(key));if(v?.cars?.length===3)wallet=v}catch{}
+try{const v=JSON.parse(localStorage.getItem(key));if(v?.cars?.length>=3)wallet=v}catch{}
+wallet.cars=Array.from({length:9},(_,i)=>Array.from({length:7},(_,j)=>wallet.cars[i]?.[j]||0))
 export function save(){try{localStorage.setItem(key,JSON.stringify(wallet));return true}catch{return false}}
 export function anime(c,i){
  if(!i)return

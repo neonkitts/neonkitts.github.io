@@ -1,6 +1,6 @@
-import {carContact,fresh,tick,rivals,lanes} from './sim.js?v=night05'
+import {carContact,fresh,tick,rivals,lanes} from './sim.js?v=night06'
 export const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,12)
-export const profile=p=>({skin:Array.from({length:4},(_,i)=>Math.max(0,Math.min(i?3:6,Number(p?.skin?.[i])|0))),name:clean(p?.name),type:[0,1,2].includes(p?.type)?p.type:0})
+export const profile=p=>({skin:Array.from({length:7},(_,i)=>Math.max(0,Math.min(i?3:6,Number(p?.skin?.[i])|0))),name:clean(p?.name),type:(Number.isInteger(p?.type)&&p.type>=0&&p.type<9)?p.type:0})
 const input=p=>({gas:!!p?.gas,brake:!!p?.brake,axis:Math.max(-1,Math.min(1,Number(p?.axis)||0))})
 export class RaceRoom{
  constructor(onEmpty=()=>{}){this.members=[];this.phase='lobby';this.onEmpty=onEmpty}

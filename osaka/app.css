@@ -255,3 +255,42 @@ body,body *{font-family:Man,Arial,sans-serif!important;font-weight:680}
 #tuner #buy:disabled{background:#302934;color:#e1c9cf;border-color:#675060}
 #tip{display:block;font:normal clamp(10px,2.5vh,14px) Arial;color:#d1c4cb}
 #condition{position:absolute;top:29%;z-index:4;right:3vw;font:900 clamp(10px,2.3vh,16px) monospace;white-space:pre;background:#070819bd;padding:.3em .6em;border-right:3px solid #ff3461}
+/* Osaka Customs • stamped aluminium, lacquer and backlit switches */
+#garage .chooser{gap:1vw;justify-content:center}
+#garage .garageNav{display:flex;max-width:none;flex:1;gap:.7vw}
+#garage .garageNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;line-height:1.02;font:bold italic clamp(11px,1.95vw,23px) Arial}
+#garage .garageNav button small{display:block;color:inherit;font:bold clamp(9px,2vh,13px) monospace;opacity:.88}
+#garage .stepCar{display:grid;place-items:center;height:clamp(32px,10vh,60px);width:5vw;color:#feffdd;font:bold 6vh/.75 Arial;background:linear-gradient(#484959,#151221);border:1px solid #ad95ac;border-radius:6px;box-shadow:0 4px #090712;cursor:pointer}
+#garage .launch{font-size:clamp(11px,2.05vw,24px);min-width:0;width:24%;padding:0 4px}
+#garage .launch:disabled{filter:saturate(.32);color:#fff}
+#garage #shopOpen,#tuner #buy,#tuner #shopClose{font:italic 1000 clamp(12px,2.9vh,19px) Arial;letter-spacing:-.04em;color:#fff8eb;background:linear-gradient(165deg,#ff4260,#b90735 70%);border-radius:3px;border:1px solid #ff7e83;box-shadow:0 3px #6f0b26,0 6px 12px #0008,inset 0 1px #fff5;transform:skew(-6deg)}
+#garage #balance{color:#fff9c4;border-left:1px solid #ffb2b2;padding-left:.8em}
+#garage #tuner{width:min(39.5vw,510px);left:3.1vw;top:15%;max-height:82%;padding:clamp(9px,2.4vh,24px) clamp(10px,1.6vw,26px);border:2px solid #a9a7b3;border-radius:8px;transform:perspective(1100px) rotateY(6deg) rotateZ(-1.2deg);transform-origin:left;background:radial-gradient(circle at 5px 5px,#eee 1px,#242434 2px,transparent 3px) 0 0/100% 100%,linear-gradient(155deg,#ff205a 0 2%,transparent 2% 97%,#ffeea6 97%),repeating-linear-gradient(120deg,#ffffff06 0 2px,transparent 2px 6px),linear-gradient(157deg,#373641,#15131e 42%,#090815);box-shadow:inset 0 2px #dad4df55,0 5px #33323b,0 9px #080413,0 20px 35px #090521ad,-4px 4px 23px #ff126437}
+#garage #tuner .tuneHead{margin:0 0 1.6vh;gap:4px}
+#tuner .tuneHead div{display:flex;flex-direction:column;transform:skew(-10deg);line-height:1}
+#tuner .tuneHead em{font:bold clamp(10px,2.4vh,18px) sans-serif;color:#ff4169;letter-spacing:.5em;text-shadow:0 0 11px #fc1449}
+#tuner .tuneHead span{font:1000 italic min(2.5vw,5.3vh,34px)/1 Arial;letter-spacing:-.07em;color:#fff8e5;text-shadow:2px 2px #b3184a}
+#tuner #shopClose{padding:.5em;background:linear-gradient(#5a5261,#28202d);border-color:#aea0ac;box-shadow:0 3px #060410}
+#bayName{background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px),#091f26;color:#6affdf;border-bottom:1px solid #847584;box-shadow:inset 0 3px 7px #000;font:900 clamp(10px,2.6vh,16px) monospace;letter-spacing:.08em;text-shadow:0 0 6px #06ffe9;padding:.8vh .6em}
+#tuner #zones{display:grid;grid-template-columns:repeat(12,1fr);gap:1.1vh .42vw;margin:2vh 0}
+#tuner #zones button{grid-column:span 3;font:bold italic min(1.42vw,3.3vh,17px) Arial;letter-spacing:-.04em;padding:1.38vh 0;color:#d9d4de;border-color:#514d5a;border-radius:2px}
+#tuner #zones button:nth-child(n+5){grid-column:span 4}
+#tuner #zones button.lit{background:linear-gradient(#ff3055,#aa0026);border-color:#ff8ea5;outline:none;color:white;box-shadow:0 3px #500222,0 0 14px #fe135965}
+#tuner #samples{background:#080812;padding:1.3vh .7vw;gap:.56vw;margin:1vh 0 1.7vh;border-block:1px solid #514758}
+#tuner #samples button{height:clamp(30px,11vh,90px);min-width:0;border-radius:2px;overflow:hidden;box-shadow:inset 0 2px #fff3,inset 0 -5px #0003}
+#samples button.lit{box-shadow:0 0 10px #17ffe4!important}
+.orderRow{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#itemName{font:italic 900 min(2vw,4vh,24px) Arial;letter-spacing:-.045em;text-transform:uppercase}
+#garage #tuner #buy{width:auto;margin:0;padding:1.55vh .86vw;font-size:min(1.64vw,3.4vh,19px)}
+#garage #tuner #buy:disabled{border-color:#474557;background:#252431;color:#e5dce9;box-shadow:0 3px #0b0a13}
+#garage #tip{margin-top:2vh;font:700 min(1.18vw,2.65vh,14px) Arial;color:#bdb7c5}
+@media(max-height:365px){#garage #tuner{top:14%;max-height:83%}#garage #tip{display:none}}
+@media(max-aspect-ratio:17/10){#garage #tuner{width:42vw;top:20%}}
+
+#garage .launch{white-space:nowrap;padding-inline:0;font-size:clamp(10px,1.8vw,23px)}
+#fleetSlots{position:absolute;top:var(--top);left:50%;transform:translateX(-50%) skew(-8deg);background:#080814bf;display:flex;padding:4px;gap:3px;pointer-events:auto;border:1px solid #69586f;box-shadow:0 3px #11101e;z-index:3}
+#fleetSlots button{display:block;min-width:0;width:clamp(21px,3.8vw,55px);height:clamp(24px,6.7vh,44px);cursor:pointer;color:#c3afba;font:900 clamp(10px,1.5vw,19px) monospace;background:linear-gradient(#322d3c,#13121a);border-bottom:2px solid #fead54;padding:0}
+#fleetSlots .owned{color:#8affe9;border-color:#53d6cd}
+#fleetSlots .active{background:#ee174e;color:white;border-color:#ff9db6;box-shadow:0 0 9px #ee174e}
+#garage.editing #fleetSlots{display:none}
+@media(max-aspect-ratio:1.55){#garage .mast strong{display:none}#fleetSlots{left:43%}}
